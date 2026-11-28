@@ -1616,7 +1616,7 @@ async function stLoad(){
     $('stList').innerHTML = tbl(['اسم المستخدم', 'الاسم', 'المستوى', 'يدخل على', 'الحالة', 'تاريخ الإنشاء', ''], j.staff.map(x => { return ['<span dir="ltr">' + esc(x.username) + '</span>', esc(x.name), stSel('level', x.username, x.level, ST_LV, false), stSel('access', x.username, x.level === 'manager' ? 'both' : x.access, ST_AC, x.level === 'manager'), '<span class="bdg ' + (x.active ? 'on' : 'off') + '">' + (x.active ? 'شغّال' : 'متوقّف') + '</span>',
       x.created ? new Date(x.created).toLocaleDateString('ar-EG') : '—',
       '<button class="btn ghost tiny" data-sa="pw" data-u="' + esc(x.username) + '">🔑 كلمة سر جديدة</button> <button class="btn ghost tiny" data-sa="tg" data-a="' + (x.active ? 1 : 0) + '" data-u="' + esc(x.username) + '">' + (x.active ? '⏸️ إيقاف' : '▶️ تفعيل') + '</button>']; }));
-  } catch (e) { $('stList').innerHTML = '<div class="empty">⚠️ مفيش اتصال</div>'; }
+  } catch (e) { $('stList').innerHTML = '<div class="empty">⚠️ ' + (e instanceof SyntaxError ? 'السيرفر رجّع خطأ — افتح Apps Script ▸ Executions وشوف السبب' : 'مفيش اتصال') + '<br><small dir="ltr">' + esc(String(e && e.message || e).slice(0, 140)) + '</small></div>'; }
 }
 async function stSave(body, okMsg){
   try { const j = await post(Object.assign({action:'staffSave', user}, body));
