@@ -167,6 +167,8 @@ table.t td.ce{text-align:center;color:var(--mute)}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px}
 .frm{display:flex;gap:8px;flex-wrap:wrap}
 .frm input{flex:1;min-width:140px}
+.frm select{flex:1;min-width:150px;padding:9px 12px;border:1.5px solid var(--line);border-radius:12px;font:600 .92rem "Cairo",sans-serif;background:#fff;color:inherit}
+.t select.stsel{padding:5px 8px;border:1.5px solid var(--line);border-radius:10px;font:700 .8rem "Cairo",sans-serif;background:#fff;color:inherit;min-width:0}
 .frm .btn{flex:0 0 auto;min-width:90px}
 .bdg{font-size:.75rem;font-weight:800;padding:3px 10px;border-radius:999px}
 .bdg.on{background:#E3F6EC;color:var(--green)}.bdg.off{background:#eee;color:#777}
@@ -484,8 +486,9 @@ main.wide{max-width:none}
   </main>
   <main id="stMain" class="hide">
     <div class="panel"><h2>➕ إنشاء حساب موظف</h2>
-      <div class="frm"><input id="stU" dir="ltr" maxlength="20" placeholder="اسم المستخدم (حروف إنجليزي/أرقام)" autocapitalize="none"><input id="stN" maxlength="40" placeholder="الاسم الظاهر (مثلاً: أحمد)"><input id="stP" dir="ltr" maxlength="40" placeholder="كلمة السر (6 على الأقل)"><button class="btn ghost" id="stGen" type="button">🎲 توليد</button><button class="btn main" id="stAdd" type="button">إنشاء</button></div>
-      <div class="hint">الموظف يقدر يشوف الطلبات ويغيّر حالتها ويلغي بسبب، لكن مايشوفش التحليلات ولا المبيعات ولا يقدر يرجّع طلب منتهي.</div></div>
+      <div class="frm"><input id="stU" dir="ltr" maxlength="20" placeholder="اسم المستخدم (حروف إنجليزي/أرقام)" autocapitalize="none"><input id="stN" maxlength="40" placeholder="الاسم الظاهر (مثلاً: أحمد)"><input id="stP" dir="ltr" maxlength="40" placeholder="كلمة السر (6 على الأقل)"><button class="btn ghost" id="stGen" type="button">🎲 توليد</button></div>
+      <div class="frm" style="margin-top:8px"><select id="stL" title="المستوى"><option value="staff">المستوى: موظف</option><option value="sup">المستوى: مشرف</option><option value="manager" id="stLm" hidden disabled>المستوى: مدير</option></select><select id="stA" title="يدخل على إيه"><option value="dash">يدخل على: الداشبورد فقط</option><option value="fleet">يدخل على: مراقبة الطيارين فقط</option><option value="both">يدخل على: الاتنين</option></select><button class="btn main" id="stAdd" type="button">إنشاء</button></div>
+      <div class="hint">«يدخل على» بيحدد الصفحات: الداشبورد، مراقبة الطيارين، أو الاتنين — وبيتطبّق من السيرفر نفسه (مش بس إخفاء زراير). الموظف/المشرف يقدر يشوف الطلبات ويغيّر حالتها ويلغي بسبب، لكن مايشوفش التحليلات ولا المبيعات ولا يقدر يرجّع طلب منتهي. حسابات «مدير» بتاخد كل صلاحيات المدير، وإنشاؤها وتعديلها للمدير الرئيسي بس. تغيير المستوى أو الدخول بيسري على طول من غير ما الموظف يسجّل خروج.</div></div>
     <div class="panel"><h2>👥 الموظفين</h2><div id="stList">⏳...</div></div>
   </main>
   <main id="mnMain" class="hide">
@@ -576,9 +579,9 @@ const inTab = {board:o=>ACTIVE.includes(o.status), active:o=>ACTIVE.includes(o.s
                delivered:(o,d)=>o.status==='delivered'&&stTs(o)>=d, cancelled:(o,d)=>o.status==='cancelled'&&stTs(o)>=d, all:(o,d)=>ACTIVE.includes(o.status)||stTs(o)>=d};
 /* عدّادات وقوائم (تم التسليم / ملغي / الكل) بتخص يوم الشغل الحالي بس (من الساعة DAY_START_HOUR) وبتتصفّر تلقائي مع بداية اليوم الجديد. الطلبات النشطة بتفضل ظاهرة دايمًا. */
 
-let user = '', pass = '', token = '', role = 'staff', myName = '', view = 'orders', lastA = null, staffNames = {};
+let user = '', pass = '', token = '', role = 'staff', isRoot = false, myName = '', view = 'orders', lastA = null, staffNames = {};
 try { const c = JSON.parse(sessionStorage.getItem('rr_admin_cred') || localStorage.getItem('rr_admin_cred') || 'null'); if (c) { user = c.u || ''; pass = c.p || ''; token = c.t || ''; } } catch (e) {}
-const AUTH_ERR = {locked:'اتقفل الدخول مؤقتًا (محاولات كتير غلط). جرّب بعد 10 دقايق.', bad:'اسم المستخدم أو كلمة السر غلط', disabled:'الحساب ده متوقّف. كلّم المدير.', bad_token:'انتهت الجلسة، سجّل دخولك تاني.', bad_action:'لازم تحدّث ملف Code.gs وتعمل Deploy ▸ New version الأول.', busy:'محاولات كتير، جرّب بعد شوية.'};
+const AUTH_ERR = {locked:'اتقفل الدخول مؤقتًا (محاولات كتير غلط). جرّب بعد 10 دقايق.', bad:'اسم المستخدم أو كلمة السر غلط', disabled:'الحساب ده متوقّف. كلّم المدير.', bad_token:'انتهت الجلسة، سجّل دخولك تاني.', bad_action:'لازم تحدّث ملف Code.gs وتعمل Deploy ▸ New version الأول.', busy:'محاولات كتير، جرّب بعد شوية.', noaccess:'الحساب ده مالوش صلاحية على الداشبورد. كلّم المدير.'};
 function bizStart(ts){ const d = new Date(ts == null ? Date.now() : ts); const t = d.getTime(); d.setHours(DAY_START_HOUR, 0, 0, 0); if (t < d.getTime()) d.setDate(d.getDate() - 1); return d.getTime(); }
 let flags = {}, lowData = null;
 let vfState = {mode:'off', unv:new Set(), pend:[]}, vfKnown = null;
@@ -665,7 +668,7 @@ async function loadNow(){
     const j = await post({action:'adminList', user});
     if (!j.ok) return logout(AUTH_ERR[j.error] || 'فشل الدخول');
     overlay(j.orders);
-    setLive(true); role = j.role || 'staff'; myName = j.name || user; applyRole();
+    setLive(true); role = j.role || 'staff'; isRoot = !!j.root; myName = j.name || user; applyRole();
     const fresh = j.orders.filter(o => known && !known.has(o.id) && o.status === 'new');
     known = new Set(j.orders.map(o => o.id)); orders = j.orders; flags = j.flags || {}; drivers = j.drivers || []; dseen = j.dseen || {}; dpos = j.dpos || {}; dasg = j.dasg || {}; knownPh = new Set(j.known || []); chips(j); vfUpdate(j.vf); alUpdate(j.alerts);
     if (Array.isArray(j.soldout) && !soBusy && Date.now() - soLast > 4000) { soList = j.soldout; mnRender(); }
@@ -1602,19 +1605,22 @@ $('cpList').addEventListener('click', async e => {
 });
 
 /* ═══ إدارة الموظفين (للمدير) ═══ */
+const ST_LV = {staff:'موظف', sup:'مشرف', manager:'مدير'}, ST_AC = {dash:'الداشبورد فقط', fleet:'مراقبة الطيارين فقط', both:'الاتنين'};
+const stSel = (kind, u, val, map, dis) => '<select class="stsel" data-sel="' + kind + '" data-u="' + esc(u) + '"' + (dis ? ' disabled' : '') + '>' + Object.keys(map).map(k => '<option value="' + k + '"' + (k === val ? ' selected' : '') + (k === 'manager' && !isRoot ? ' hidden disabled' : '') + '>' + map[k] + '</option>').join('') + '</select>';
 async function stLoad(){
+  $('stLm').hidden = $('stLm').disabled = !isRoot;
   try {
     const j = await post({action:'staffList', user});
     if (!j.ok) { $('stList').innerHTML = '<div class="empty">' + (j.error === 'forbidden' ? '⛔ للمدير بس' : '⚠️ حصل خطأ') + '</div>'; return; }
     j.staff.forEach(x => staffNames[x.username] = x.name);
-    $('stList').innerHTML = tbl(['اسم المستخدم', 'الاسم', 'الحالة', 'تاريخ الإنشاء', ''], j.staff.map(x => ['<span dir="ltr">' + esc(x.username) + '</span>', esc(x.name), '<span class="bdg ' + (x.active ? 'on' : 'off') + '">' + (x.active ? 'شغّال' : 'متوقّف') + '</span>',
+    $('stList').innerHTML = tbl(['اسم المستخدم', 'الاسم', 'المستوى', 'يدخل على', 'الحالة', 'تاريخ الإنشاء', ''], j.staff.map(x => { const lock = x.level === 'manager' && !isRoot; return ['<span dir="ltr">' + esc(x.username) + '</span>', esc(x.name), stSel('level', x.username, x.level, ST_LV, lock), stSel('access', x.username, x.access, ST_AC, lock), '<span class="bdg ' + (x.active ? 'on' : 'off') + '">' + (x.active ? 'شغّال' : 'متوقّف') + '</span>',
       x.created ? new Date(x.created).toLocaleDateString('ar-EG') : '—',
-      '<button class="btn ghost tiny" data-sa="pw" data-u="' + esc(x.username) + '">🔑 كلمة سر جديدة</button> <button class="btn ghost tiny" data-sa="tg" data-a="' + (x.active ? 1 : 0) + '" data-u="' + esc(x.username) + '">' + (x.active ? '⏸️ إيقاف' : '▶️ تفعيل') + '</button>']));
+      lock ? '<span class="hint">للمدير الرئيسي بس</span>' : '<button class="btn ghost tiny" data-sa="pw" data-u="' + esc(x.username) + '">🔑 كلمة سر جديدة</button> <button class="btn ghost tiny" data-sa="tg" data-a="' + (x.active ? 1 : 0) + '" data-u="' + esc(x.username) + '">' + (x.active ? '⏸️ إيقاف' : '▶️ تفعيل') + '</button>']; }));
   } catch (e) { $('stList').innerHTML = '<div class="empty">⚠️ مفيش اتصال</div>'; }
 }
 async function stSave(body, okMsg){
   try { const j = await post(Object.assign({action:'staffSave', user}, body));
-    if (!j.ok) return toast(({bad_username:'اسم المستخدم لازم حروف إنجليزي/أرقام/_ من ٣ لـ ٢٠ حرف (ومايكونش اسم المدير)', bad_password:'كلمة السر 6 أحرف على الأقل', forbidden:'⛔ للمدير بس'})[j.error] || '⚠️ حصل خطأ'), false;
+    if (!j.ok) return toast(({bad_username:'اسم المستخدم لازم حروف إنجليزي/أرقام/_ من ٣ لـ ٢٠ حرف (ومايكونش اسم المدير)', bad_password:'كلمة السر 6 أحرف على الأقل', forbidden:'⛔ للمدير بس', root_only:'⛔ حسابات «مدير» بيعدّلها المدير الرئيسي بس', bad_level:'المستوى غير صحيح', bad_access:'الصلاحية غير صحيحة'})[j.error] || '⚠️ حصل خطأ'), false;
     toast(okMsg); stLoad(); return true;
   } catch (e) { toast('⚠️ مفيش اتصال'); return false; }
 }
@@ -1623,8 +1629,16 @@ $('stAdd').onclick = async () => {
   const u = $('stU').value.trim().toLowerCase(), n = $('stN').value.trim(), p = $('stP').value.trim();
   if (!/^[a-z0-9_]{3,20}$/.test(u)) return toast('اسم المستخدم: حروف إنجليزي/أرقام/_ من ٣ لـ ٢٠ حرف');
   if (p.length < 6) return toast('كلمة السر 6 أحرف على الأقل');
-  if (await stSave({username:u, name:n || u, password:p, active:true}, '✅ اتعمل الحساب — المستخدم: ' + u + ' / السر: ' + p)) { $('stU').value = $('stN').value = $('stP').value = ''; }
+  const lv = $('stL').value, ac = $('stA').value;
+  if (lv === 'manager' && !confirm('حساب «مدير» هياخد كل صلاحيات المدير (التحليلات والمبيعات والإعدادات). متأكد؟')) return;
+  if (await stSave({username:u, name:n || u, password:p, active:true, level:lv, access:ac}, '✅ اتعمل الحساب — المستخدم: ' + u + ' / السر: ' + p + ' / ' + ST_LV[lv] + ' · ' + ST_AC[ac])) { $('stU').value = $('stN').value = $('stP').value = ''; $('stL').value = 'staff'; $('stA').value = 'dash'; }
 };
+$('stList').addEventListener('change', async e => {
+  const sel = e.target.closest('select[data-sel]'); if (!sel) return; const u = sel.dataset.u, v = sel.value, k = sel.dataset.sel;
+  if (k === 'level' && v === 'manager' && !confirm('تحويل ' + u + ' لمدير؟ هياخد كل صلاحيات المدير.')) return stLoad();
+  const ok = await stSave(k === 'level' ? {username:u, level:v} : {username:u, access:v}, '✅ اتغيّر ' + (k === 'level' ? 'المستوى: ' + ST_LV[v] : 'الدخول: ' + ST_AC[v]) + ' — ' + u);
+  if (!ok) stLoad();
+});
 $('stList').addEventListener('click', e => {
   const b = e.target.closest('[data-sa]'); if (!b) return; const u = b.dataset.u;
   if (b.dataset.sa === 'pw') { const p = (prompt('كلمة سر جديدة للموظف ' + u + ' (6 أحرف على الأقل):') || '').trim(); if (p) stSave({username:u, password:p}, '✅ اتغيّرت كلمة السر: ' + p); }

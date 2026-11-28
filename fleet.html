@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>مراقبة الطيارين — ريد روستر</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;900&family=Tajawal:wght@800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
 <style>
 :root{--bg:#f3f4f6;--card:#fff;--tx:#1d2330;--mu:#6b7280;--bd:#e5e7eb;--red:#c8102e;--redl:#fdecee;--gr:#15803d;--am:#b45309}
@@ -50,9 +52,25 @@ details.ro.late>summary{border-inline-start-color:var(--red)}
 table{width:100%;border-collapse:collapse;font-size:.86rem}th{color:var(--mu);font-weight:600;font-size:.75rem}th,td{padding:10px 8px;text-align:center;border-bottom:1px solid var(--bd)}th:first-child,td:first-child{text-align:start;padding-inline-start:14px}tr:last-child td{border:0}tfoot td{font-weight:800;background:var(--bg)}
 .note{background:var(--redl);color:var(--red);border-radius:10px;padding:9px 12px;margin-bottom:12px;font-size:.82rem}
 .foot{color:var(--mu);font-size:.75rem;text-align:center;margin-top:6px}
-#login{max-width:330px;margin:70px auto;display:none;background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:20px}
-#login input,#login button{width:100%;padding:11px;margin:5px 0;border-radius:10px;border:1px solid var(--bd);font:inherit;background:var(--bg);color:var(--tx)}
-#login button{background:var(--red);color:#fff;border:0;font-weight:800;cursor:pointer}.sub{font-size:.8rem;color:var(--mu)}
+/* تسجيل الدخول — نفس شكل لوجن الداشبورد */
+#login{display:none;min-height:100vh;place-items:center;padding:20px;font-family:"Cairo",system-ui,sans-serif;background:radial-gradient(700px 420px at 85% 0%,rgba(159,227,200,.38),transparent 60%),radial-gradient(600px 380px at 0 100%,rgba(245,158,107,.22),transparent 60%),#0a1f1a}
+.lg{background:rgba(255,255,255,.96);border-radius:32px;padding:36px 30px;width:min(380px,100%);box-shadow:0 40px 80px -30px rgba(0,0,0,.7);text-align:center;color:#0f2420}
+.lg h1{font:900 1.45rem/1.4 "Tajawal",sans-serif;margin:0 0 4px}
+.lg p{margin:0 0 18px;color:#667a73;font-size:.92rem}
+.lg input[type=password],.lg input[type=text]{width:100%;padding:13px 14px;border:2px solid #e1ebe6;border-radius:14px;background:#FAF8F5;color:#0f2420;font:700 1.1rem "Cairo",sans-serif;text-align:center;letter-spacing:4px;direction:ltr}
+.lg input#u{letter-spacing:1px;margin-bottom:10px}
+.lg input:focus{outline:none;border-color:#9fe3c8;box-shadow:0 0 0 4px rgba(159,227,200,.35)}
+.lg label{display:flex;gap:8px;align-items:center;justify-content:center;margin:12px 0;font-size:.88rem;color:#667a73}
+.lg .go{width:100%;border:0;background:#f59e6b;color:#2b1407;border-radius:16px;padding:14px;font:900 1rem "Cairo",sans-serif;cursor:pointer;box-shadow:0 14px 26px -12px rgba(245,158,107,.9)}
+#lgErr{color:#e11d48;font-size:.88rem;min-height:1.3em;margin-top:10px;font-weight:700}
+[data-theme=dark] #login{background:radial-gradient(700px 420px at 85% 0%,rgba(212,175,55,.22),transparent 60%),radial-gradient(600px 380px at 0 100%,rgba(212,175,55,.10),transparent 60%),#000}
+[data-theme=dark] .lg{background:#100d05;border:1px solid rgba(212,175,55,.4);box-shadow:0 30px 60px -24px rgba(212,175,55,.35)}
+[data-theme=dark] .lg h1{color:#F0CF6B}
+[data-theme=dark] .lg p,[data-theme=dark] .lg label{color:#A8997A}
+[data-theme=dark] .lg input[type=password],[data-theme=dark] .lg input[type=text]{background:#000;color:#F5EBCB;border-color:rgba(212,175,55,.3)}
+[data-theme=dark] .lg input:focus{border-color:#D4AF37;box-shadow:0 0 0 4px rgba(212,175,55,.25)}
+[data-theme=dark] .lg .go{background:linear-gradient(135deg,#F0CF6B,#C99A1E);color:#000;box-shadow:0 14px 26px -12px rgba(212,175,55,.7)}
+.sub{font-size:.8rem;color:var(--mu)}
 </style>
 </head>
 <body>
@@ -60,7 +78,7 @@ table{width:100%;border-collapse:collapse;font-size:.86rem}th{color:var(--mu);fo
 <header><div class="usr"><span class="av" id="av">؟</span><span><b id="un">…</b><small id="ur"></small></span></div><h1>مراقبة الطيارين<small id="upd"></small></h1><button id="rfBtn">تحديث</button><button id="thBtn">ليلي</button><button id="outBtn">خروج</button></header>
 <nav class="tabs" id="tabs"><button data-t="live" class="on">لايف<span class="bg" id="bgl" hidden></span></button><button data-t="drv">الطيارين</button><button data-t="tot">الإجمالي</button></nav>
 </div>
-<div id="login"><b>دخول المشرف</b><input id="u" placeholder="اسم المستخدم" autocomplete="username"><input id="p" type="password" placeholder="كلمة السر" autocomplete="current-password"><button id="go">دخول</button><div id="err" class="sub"></div></div>
+<section id="login"><form class="lg" id="lgForm"><h1>🐓 مراقبة طيارين ريد روستر</h1><p>سجّل دخولك باسم المستخدم وكلمة السر</p><input id="u" type="text" autocomplete="username" placeholder="اسم المستخدم" autocapitalize="none" autocorrect="off" spellcheck="false" autofocus><input id="p" type="password" autocomplete="current-password" placeholder="كلمة السر"><label><input type="checkbox" id="remember"> حفظ تسجيل الدخول لهذا الجهاز</label><button class="go" type="submit">دخول</button><div id="lgErr"></div></form></section>
 <div class="wrap" id="app" style="display:none">
   <section id="p-live"><div id="live"></div></section>
   <section id="p-drv" hidden>
@@ -83,9 +101,10 @@ const OST={new:'جديد',confirmed:'مؤكد',preparing:'بيتحضّر',out:'�
 const applyTheme=t=>{document.documentElement.dataset.theme=t;$('thBtn').textContent=t==='dark'?'نهاري':'ليلي'};
 try{applyTheme(localStorage.getItem('rr_fleet_theme')||'light')}catch(e){applyTheme('light')}
 $('thBtn').onclick=()=>{const t=document.documentElement.dataset.theme==='dark'?'light':'dark';applyTheme(t);try{localStorage.setItem('rr_fleet_theme',t)}catch(e){}};
-$('outBtn').onclick=()=>{if(!confirm('تغيير المستخدم؟ هتحتاج تسجّل دخول من جديد.'))return;try{localStorage.removeItem('rr_admin_cred')}catch(e){}token='';user='';showLogin()};
+const CK='rr_fleet_cred', clearCred=()=>{try{sessionStorage.removeItem(CK);localStorage.removeItem(CK)}catch(e){}};
+$('outBtn').onclick=()=>{if(!confirm('تغيير المستخدم؟ هتحتاج تسجّل دخول من جديد.'))return;if(token)post({action:'logout',user,token}).catch(()=>{});clearCred();token='';user='';showLogin()};
 $('rfBtn').onclick=()=>load();
-try{const c=JSON.parse(localStorage.getItem('rr_admin_cred')||'null');if(c){user=c.u||'';token=c.t||''}}catch(e){}
+try{const c=JSON.parse(sessionStorage.getItem('rr_fleet_cred')||localStorage.getItem('rr_fleet_cred')||'null');if(c){user=c.u||'';token=c.t||''}}catch(e){}
 const post=b=>fetch(API,{method:'POST',body:JSON.stringify(b)}).then(r=>r.json());
 const hm=t=>new Date(t).toLocaleTimeString('ar-EG-u-nu-latn',{hour:'numeric',minute:'2-digit'});
 const mins=ms=>Math.max(0,Math.round(ms/60000)), dur=m=>m<60?m+' د':Math.floor(m/60)+'س '+(m%60)+'د';
@@ -107,12 +126,16 @@ try{const t0=localStorage.getItem('rr_fleet_tab');if(['live','drv','tot'].includ
 setTab(tab);
 
 async function load(){
-  let j;try{j=await post({action:'adminList',user,token})}catch(e){$('upd').textContent='مفيش اتصال';return}
-  if(!j||!j.ok){showLogin();return}
-  $('login').style.display='none';$('app').style.display='';last=j;render(j);
+  let j;try{j=await post({action:'adminList',user,token,app:'fleet'})}catch(e){$('upd').textContent='مفيش اتصال';return}
+  if(!j||!j.ok){const e=j&&j.error;if(e==='noaccess'||e==='disabled'){clearCred();token='';showLogin(ERR[e])}else showLogin();return}
+  $('login').style.display='none';$('topbar').style.display='';$('app').style.display='';last=j;render(j);
 }
-function showLogin(m){clearInterval(timer);timer=null;$('app').style.display='none';$('login').style.display='block';$('err').textContent=m||''}
-$('go').onclick=async()=>{try{const j=await post({action:'login',user:$('u').value.trim(),pass:$('p').value});if(j.ok){user=j.user;token=j.token;try{localStorage.setItem('rr_admin_cred',JSON.stringify({u:user,t:token}))}catch(e){}start()}else $('err').textContent='بيانات غلط'}catch(e){$('err').textContent='مفيش اتصال'}};
+const ERR={noaccess:'الحساب ده مالوش صلاحية على مراقبة الطيارين',locked:'اتقفل الدخول مؤقتًا — جرّب بعد 10 دقايق',disabled:'الحساب متوقّف. كلّم المدير.',bad:'اسم المستخدم أو كلمة السر غلط'};
+function showLogin(m){clearInterval(timer);timer=null;$('app').style.display='none';$('topbar').style.display='none';$('login').style.display='grid';$('lgErr').textContent=m||'';$('p').value='';try{$('u').focus()}catch(e){}}
+$('lgForm').addEventListener('submit',async e=>{e.preventDefault();const u=$('u').value.trim().toLowerCase(),v=$('p').value.trim();if(!u||!v)return;$('lgErr').textContent='⏳...';
+  try{const j=await post({action:'login',app:'fleet',user:u,pass:v,remember:$('remember').checked});
+    if(j.ok){user=j.user;token=j.token;try{($('remember').checked?localStorage:sessionStorage).setItem(CK,JSON.stringify({u:user,t:token}))}catch(e){}$('lgErr').textContent='';$('p').value='';start()}
+    else $('lgErr').textContent=ERR[j.error]||'بيانات غلط'}catch(e){$('lgErr').textContent='⚠️ مفيش اتصال، جرّب تاني'}});
 function start(){load();if(!timer)timer=setInterval(load,15000)}
 $('mapBtn').onclick=()=>{const b=$('mapBox'),open=b.style.display==='block';b.style.display=open?'none':'block';$('mapBtn').textContent=open?'عرض الخريطة':'إخفاء الخريطة';if(!open){initMap();setTimeout(()=>{map.invalidateSize();fitted=false;if(last)render(last)},50)}};
 const openMap=()=>{if($('mapBox').style.display!=='block')$('mapBtn').onclick()};
@@ -180,7 +203,7 @@ function card(r,now){
   return '<div class="pn"><div class="ph"><h2 class="nm" data-dv="'+esc(d.id)+'">'+dot(s==null?'':s<LIVE_S?'g':'o')+esc(d.name)+'</h2><span class="tg">'+st+'</span></div><div class="stl"><div><b>'+n+'</b><span>طلبات</span></div><div><b>'+c2[0]+'</b><span>'+c2[1]+'</span></div><div><b>'+(dist!=null?dist.toFixed(1)+' كم':'—')+'</b><span>عن الفرع</span></div></div>'+(sub?'<div class="sbt">'+sub+'</div>':'')+os+'</div>'}
 
 function render(j){
-  const nm=j.name||j.user||user||'؟';$('un').textContent=nm;$('ur').textContent=j.role==='manager'?'مدير':'موظف';$('av').textContent=String(nm).trim().charAt(0).toUpperCase();
+  const nm=j.name||j.user||user||'؟';$('un').textContent=nm;$('ur').textContent=(j.level==='manager'||j.role==='manager')?'مدير':j.level==='sup'?'مشرف':'موظف';$('av').textContent=String(nm).trim().charAt(0).toUpperCase();
   const now=j.now||Date.now(),B=j.branch,seen=j.dseen||{},pos=j.dpos||{},asg=j.dasg||{},dfl=j.dflt||{},orders=j.orders||[];
   $('nb').style.display=B?'none':'block';
   const rows=(j.drivers||[]).map(d=>{
