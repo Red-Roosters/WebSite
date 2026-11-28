@@ -18,10 +18,10 @@ header h1{font-size:1rem;margin:0;flex:1;font-weight:800;white-space:nowrap}head
 .av{width:32px;height:32px;border-radius:50%;background:#fff;color:var(--red2);display:grid;place-items:center;font-weight:800;flex:none}
 header button{background:rgba(255,255,255,.2);color:#fff;border:0;border-radius:12px;padding:7px 10px;font:inherit;font-size:.82rem;cursor:pointer;transition:.15s}
 header button:hover{background:rgba(255,255,255,.34)}header button:active{transform:scale(.94)}
-.sum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
+.sum{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0 14px}
 .sum button{background:var(--card);border:2px solid transparent;border-radius:16px;text-align:center;padding:10px 2px;box-shadow:var(--sh);cursor:pointer;font:inherit;color:inherit;transition:.18s}
 .sum button:hover{transform:translateY(-2px)}.sum button:active{transform:scale(.96)}.sum button.on{border-color:var(--red);background:var(--lt)}
-.sum b{display:block;font-size:1.45rem;line-height:1.2}.sum span{font-size:.72rem;color:var(--mu)}.sum .bad b{color:var(--red)}
+.sum b{display:block;font-size:1.3rem;line-height:1.2}.sum span{font-size:.68rem;color:var(--mu)}.sum .bad b{color:var(--red)}
 #mapBox{display:none;margin-bottom:14px}#map{height:300px;border-radius:18px;box-shadow:var(--sh);border:1px solid var(--bd)}
 .near{background:var(--card);border-radius:18px;padding:12px 14px;margin-bottom:14px;box-shadow:var(--sh)}
 .near h2{margin:0 0 6px;font-size:.88rem;color:var(--mu);font-weight:700}
@@ -47,6 +47,12 @@ summary{list-style:none;cursor:pointer;display:flex;justify-content:space-betwee
 #login input,#login button{width:100%;padding:11px;margin:5px 0;border-radius:12px;border:1px solid var(--bd);font:inherit;background:var(--bg);color:var(--tx)}
 #login button{background:linear-gradient(135deg,var(--red2),var(--red));color:#fff;border:0;font-weight:800;cursor:pointer}
 .note{background:#fef0d2;color:#92600a;border-radius:12px;padding:9px 12px;margin:12px 0;font-size:.85rem}
+.wait{background:var(--card);border-radius:18px;padding:12px 14px;margin-bottom:14px;box-shadow:var(--sh)}.wait h2{margin:0 0 2px;font-size:.95rem;display:flex;justify-content:space-between;align-items:center;gap:8px}.wait .chip{font-size:.7rem;padding:1px 8px;margin-inline-start:4px}
+.lv{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:14px 0}
+.lv button{background:var(--card);border:2px solid transparent;border-radius:16px;text-align:center;padding:10px 2px;box-shadow:var(--sh);cursor:pointer;font:inherit;color:inherit;transition:.18s}
+.lv button:hover{transform:translateY(-2px)}.lv button:active{transform:scale(.96)}.lv button.on{border-color:var(--red);background:var(--lt)}
+.lv b{display:block;font-size:1.5rem;line-height:1.2}.lv span{font-size:.72rem;color:var(--mu)}.lv .bad b{color:var(--red)}
+.hd{margin:18px 2px 0;font-size:.95rem;color:var(--mu)}
 </style>
 </head>
 <body>
@@ -54,6 +60,8 @@ summary{list-style:none;cursor:pointer;display:flex;justify-content:space-betwee
 <div id="login"><b>دخول المشرف</b><input id="u" placeholder="اسم المستخدم" autocomplete="username"><input id="p" type="password" placeholder="كلمة السر" autocomplete="current-password"><button id="go">دخول</button><div id="err" class="sub"></div></div>
 <div class="wrap" id="app" style="display:none">
   <div id="nb" class="note" style="display:none">ضيف <b>BRANCH_LAT</b> و <b>BRANCH_LON</b> في Script properties عشان تظهر المسافة ووقت الرجوع للمطعم.</div>
+  <div id="live"></div>
+  <h2 class="hd">🛵 الطيارين</h2>
   <div class="sum" id="sum"></div>
   <div id="mapBox"><div id="map"></div></div>
   <div id="near"></div>
@@ -62,7 +70,7 @@ summary{list-style:none;cursor:pointer;display:flex;justify-content:space-betwee
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
 <script>
 const API='https://script.google.com/macros/s/AKfycbzoNNPfliuE1Cp87iylF0GtJGxrYSMRfnatHjIBHefLAwIzvv8T4BQzKfFYp_G2OALr/exec';
-const LATE_MIN=35, LIVE_S=120, STALE_S=300, SPEED_KMH=25;
+const REST_LATE_MIN=40, SCHED_GRACE_MIN=10, LATE_MIN=35, LIVE_S=120, STALE_S=300, SPEED_KMH=25;
 const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let user='',token='',map,layer,fitted=false,timer,last=null,flt='all',rowsNow=[];
 const applyTheme=t=>{document.documentElement.dataset.theme=t;$('thBtn').textContent=t==='dark'?'☀️':'🌙'};
@@ -91,24 +99,46 @@ $('mapBtn').onclick=()=>{const b=$('mapBox'),open=b.style.display==='block';b.st
 
 function render(j){
   const nm=j.name||j.user||user||'؟';$('un').textContent=nm;$('ur').textContent=j.role==='manager'?'مدير':'موظف';$('av').textContent=String(nm).trim().charAt(0).toUpperCase();
-  const now=j.now||Date.now(),B=j.branch,seen=j.dseen||{},pos=j.dpos||{},asg=j.dasg||{},flt=j.dflt||{},orders=j.orders||[];
+  const now=j.now||Date.now(),B=j.branch,seen=j.dseen||{},pos=j.dpos||{},asg=j.dasg||{},dfl=j.dflt||{},orders=j.orders||[];
   $('nb').style.display=B?'none':'block';
   const rows=(j.drivers||[]).map(d=>{
     const mine=orders.filter(o=>o.status==='out'&&o.type!=='pickup'&&(asg[o.id]||o.drv)===d.id).sort((a,b)=>outAt(a)-outAt(b));
-    const s=seen[d.id],f=flt[d.id]||{},p=pos[d.id],done=orders.filter(o=>o.status==='delivered'&&o.drv===d.id).map(delAt).sort((a,b)=>b-a);
+    const s=seen[d.id],f=dfl[d.id]||{},p=pos[d.id],done=orders.filter(o=>o.status==='delivered'&&o.drv===d.id).map(delAt).sort((a,b)=>b-a);
     const late=mine.filter(o=>mins(now-outAt(o))>=LATE_MIN).length;
     return {d,mine,s,f,p,dist:(p&&B)?km(p,B):null,lastDel:done[0]||0,live:s!=null&&s<LIVE_S,stale:s==null||s>STALE_S,late};
   });
   rows.sort((a,b)=>b.late-a.late||b.mine.length-a.mine.length||b.live-a.live);
   rowsNow=rows;const cnt=f=>rows.filter(f).length;
+  setLive(liveHtml(j,now,asg,seen));
   $('upd').textContent='تحديث '+hm(now);
-  $('sum').innerHTML=[['live','لايف',cnt(r=>r.live),''],['out','في التوصيل',cnt(r=>r.mine.length),''],['in','في المطعم',cnt(r=>!r.mine.length&&r.f.at),''],['late','متأخر',cnt(r=>r.late),cnt(r=>r.late)?'bad':'']].map(x=>'<button data-f="'+x[0]+'" class="'+x[3]+(flt===x[0]?' on':'')+'"><b>'+x[2]+'</b><span>'+x[1]+'</span></button>').join('');
+  $('sum').innerHTML=[['live','طيارين لايف',cnt(r=>r.live),''],['out','طيارين في التوصيل',cnt(r=>r.mine.length),''],['in','طيارين في المطعم',cnt(r=>!r.mine.length&&r.f.at),''],['late','طيارين متأخرين',cnt(r=>r.late),cnt(r=>r.late)?'bad':'']].map(x=>'<button data-f="'+x[0]+'" class="'+x[3]+(flt===x[0]?' on':'')+'"><b>'+x[2]+'</b><span>'+x[1]+'</span></button>').join('');
   const cand=B?rows.filter(r=>r.dist!=null&&r.s!=null&&r.s<STALE_S&&!r.f.at).sort((a,b)=>a.mine.length-b.mine.length||a.dist-b.dist).slice(0,3):[];
   $('near').innerHTML=B?'<div class="near"><h2>📍 الأقرب يستلم طلب جديد</h2>'+(cand.length?cand.map(r=>'<div class="c"><span><b>'+esc(r.d.name)+'</b> · '+(r.mine.length?'معاه '+r.mine.length:'<span class="fr">فاضي</span>')+'</span><span>'+r.dist.toFixed(1)+' كم · ~'+eta(r.dist)+' د</span></div>').join(''):'<div class="sub">مفيش طيار برّه الفرع بإشارة حديثة.</div>')+'</div>':'';
   const F={all:()=>true,live:r=>r.live,out:r=>r.mine.length,in:r=>!r.mine.length&&r.f.at,late:r=>r.late},shown=rows.filter(F[flt]||F.all);
   $('list').innerHTML=shown.map(r=>card(r,now)).join('')||'<div class="note">'+(rows.length?'مفيش طيارين في الفلتر ده — دوس على الخانة تاني لإلغائه.':'مفيش طيارين متسجّلين.')+'</div>';
   if(map)draw(rows,B);
 }
+let lvf='all';
+const OST={new:'جديد',confirmed:'مؤكد',preparing:'بيتحضّر',out:'خرج'};
+function setLive(h){const open=[...document.querySelectorAll('#live details[open]')].map(d=>d.dataset.id);$('live').innerHTML=h;open.forEach(id=>{const d=document.querySelector('#live details[data-id="'+id+'"]');if(d)d.open=true})}
+function splitAd(o){const ad=String(o.address||''),main=ad.split('علامة')[0].trim(),lm=ad.includes('علامة')?ad.slice(ad.indexOf('علامة')):'',area=o.area||main.split(' - ')[0],rest=main.replace(area,'').replace(/^[\s-]+/,'');return {main,lm,area,rest}}
+/* لايف الطلبات: 🛵 في التوصيل (على طيار) · 🏪 في المطعم (لسه مش على طيار) · ⏰ متأخر (عدّى REST_LATE_MIN د ومخرجش من المطعم) */
+function liveHtml(j,now,asg,seen){
+  const dn={};(j.drivers||[]).forEach(d=>dn[d.id]=d.name);
+  const act=(j.orders||[]).filter(o=>o.type!=='pickup'&&OST[o.status]).map(o=>({o,dv:asg[o.id]||o.drv||''}));
+  const del=act.filter(x=>x.o.status==='out'&&x.dv).sort((a,b)=>outAt(a.o)-outAt(b.o));
+  const rest=act.filter(x=>!(x.o.status==='out'&&x.dv)).map(x=>{const m=(now-(x.o.sched||x.o.time))/60000;return {...x,m,late:m>=(x.o.sched?SCHED_GRACE_MIN:REST_LATE_MIN)}}).sort((a,b)=>b.late-a.late||b.m-a.m);
+  const nL=rest.filter(x=>x.late).length;
+  const rowRest=x=>{const o=x.o,s=splitAd(o),fut=o.sched&&o.sched>now,tm=fut?'⏰ بعد '+dur(mins(o.sched-now)):(x.late?'⏰ ':'')+dur(mins(now-(o.sched||o.time)));
+    return '<details data-id="'+esc(o.id)+'" class="'+(x.late?'late':'')+'"><summary><span class="oa"><b>'+esc(s.area)+' <span class="chip '+(o.status==='out'?'r':'')+'">'+(o.status==='out'?'خرج من غير طيار':OST[o.status])+'</span>'+(o.sched?' <span class="chip o">مجدول '+hm(o.sched)+'</span>':'')+(x.dv?' <span class="chip">👤 '+esc(dn[x.dv]||x.dv)+'</span>':'')+'</b><small>'+esc(s.rest)+'</small></span><span class="ot">'+tm+'</span></summary><div class="full">'+esc(o.name||'')+' · '+esc(s.main)+(s.lm?'<br>'+esc(s.lm):'')+'<br>اتطلب '+hm(o.time)+' · <bdi dir="ltr">#'+esc(o.id)+'</bdi></div></details>'};
+  const rowDel=x=>{const o=x.o,s=splitAd(o),el=mins(now-outAt(o)),late=el>=LATE_MIN,sn=seen[x.dv],iss=o.chg&&o.chg.k==='drvissue'&&o.chg.d;
+    return '<details data-id="'+esc(o.id)+'" class="'+(late?'late':'')+'"><summary><span class="oa"><b>'+esc(s.area)+' <span class="chip o"><i class="dt '+(sn==null?'':sn<LIVE_S?'g':'o')+'"></i>'+esc(dn[x.dv]||x.dv)+'</span></b><small>'+esc(s.rest)+'</small></span><span class="ot">'+(late?'⏰ ':'')+dur(el)+'</span></summary>'+(iss?'<div class="why">بلّغ: '+esc(iss.rl||'')+(iss.note?' — '+esc(iss.note):'')+'</div>':'')+'<div class="full">'+esc(o.name||'')+' · '+esc(s.main)+(s.lm?'<br>'+esc(s.lm):'')+'<br>خرج '+hm(outAt(o))+' · اتطلب '+hm(o.time)+' · <bdi dir="ltr">#'+esc(o.id)+'</bdi></div></details>'};
+  const B=(k,n,t,c)=>'<button data-l="'+k+'" class="'+c+(lvf===k?' on':'')+'"><b>'+n+'</b><span>'+t+'</span></button>';
+  let h='<div class="lv">'+B('out',del.length,'🛵 في التوصيل','')+B('rest',rest.length,'🏪 في المطعم<br>مش على طيار','')+B('late',nL,'⏰ متأخر +'+REST_LATE_MIN+'د<br>ومخرجش',nL?'bad':'')+'</div>';
+  const rl=lvf==='late'?rest.filter(x=>x.late):rest;
+  if(lvf!=='out')h+='<div class="wait"><h2><span>'+(lvf==='late'?'⏰ متأخر — عدّى '+REST_LATE_MIN+' د ومخرجش من المطعم':'🏪 في المطعم — لسه ماتسجّلتش على طيار')+' ('+rl.length+')</span>'+(lvf!=='late'&&nL?'<span class="chip r">'+nL+' متأخر</span>':'')+'</h2>'+(rl.length?rl.map(rowRest).join(''):'<div class="sub">'+(lvf==='late'?'مفيش طلبات متأخرة ✅':'كل الطلبات متسجّلة على طيارين ✅')+'</div>')+'</div>';
+  if(lvf==='all'||lvf==='out')h+='<div class="wait"><h2><span>🛵 في التوصيل — متسجّلة على طيارين ('+del.length+')</span></h2>'+(del.length?del.map(rowDel).join(''):'<div class="sub">مفيش طلبات في التوصيل دلوقتي</div>')+'</div>';
+  return h}
 function card(r,now){
   const {d,mine,s,f,dist}=r,n=mine.length;
   const cls=r.late?'s-late':n?'s-out':f.at?'s-in':'';
@@ -136,6 +166,7 @@ function draw(rows,B){
   if(pts.length&&!fitted){fitted=true;pts.length===1?map.setView(pts[0],15):map.fitBounds(pts,{padding:[40,40],maxZoom:15})}
 }
 $('sum').onclick=e=>{const b=e.target.closest('button');if(!b)return;flt=flt===b.dataset.f?'all':b.dataset.f;if(last)render(last)};
+$('live').onclick=e=>{const b=e.target.closest('.lv button');if(!b)return;lvf=lvf===b.dataset.l?'all':b.dataset.l;if(last)render(last)};
 $('list').onclick=e=>{const n=e.target.closest('.nm');if(!n)return;const r=rowsNow.find(x=>x.d.id===n.dataset.dv);if(!r||!r.p)return;openMap();setTimeout(()=>{map.setView(r.p,16);$('mapBox').scrollIntoView({block:'center'})},120)};
 if(token)start();else showLogin();
 </script>
