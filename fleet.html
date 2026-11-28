@@ -6,101 +6,118 @@
 <title>مراقبة الطيارين — ريد روستر</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
 <style>
-:root{--bg:#f6f4f1;--card:#fff;--tx:#1d1d1d;--mu:#6b6b6b;--bd:#e4e0da;--red:#c8102e;--gr:#12805c;--or:#d9822b;--bad:#fdeaea}
-@media(prefers-color-scheme:dark){:root{--bg:#141414;--card:#1e1e1e;--tx:#eee;--mu:#9a9a9a;--bd:#333;--bad:#3a1d1d}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,"Segoe UI",Tahoma,sans-serif;font-size:15px}
-header{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 16px;background:var(--red);color:#fff}
-header h1{font-size:1.1rem;margin:0;flex:1}header small{opacity:.9}
-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;padding:12px;max-width:1300px;margin:auto}
-@media(max-width:800px){main{grid-template-columns:1fr}#map{order:-1;height:260px!important;position:static!important}}
-#map{height:calc(100vh - 90px);position:sticky;top:8px;border-radius:14px;border:1px solid var(--bd)}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:10px}
-.card h2{margin:0 0 8px;font-size:1rem}
-.near .r{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px dashed var(--bd)}.near .r:first-of-type{border:0}
-.dh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-.dh b{font-size:1.05rem}.tag{font-size:.78rem;font-weight:700;border-radius:20px;padding:2px 10px;background:var(--bd)}
-.tag.g{background:#e3f6ec;color:var(--gr)}.tag.o{background:#fff3cd;color:#7a5800}.tag.r{background:#fbd5d5;color:#a00}
-.m{color:var(--mu);font-size:.85rem;margin:6px 0 0}
-.o{border-top:1px dashed var(--bd);margin-top:8px;padding-top:8px}.o.late{background:var(--bad);border-radius:10px;padding:8px}
-.o .why{color:#c00;font-weight:700;font-size:.88rem;margin-top:3px}
-#login{max-width:320px;margin:60px auto;display:none}#login input,#login button{width:100%;padding:10px;margin:5px 0;border-radius:10px;border:1px solid var(--bd);font:inherit}
+:root{--bg:#f3f1ee;--card:#fff;--tx:#1d1d1d;--mu:#707070;--bd:#e6e2dc;--red:#c8102e;--gr:#12805c;--or:#e08a1e;--gy:#aaa;--lt:#fdecec}
+@media(prefers-color-scheme:dark){:root{--bg:#121212;--card:#1d1d1d;--tx:#efefef;--mu:#a0a0a0;--bd:#303030;--lt:#3a1f1f}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,"Segoe UI",Tahoma,sans-serif}
+.wrap{max-width:720px;margin:auto;padding:0 12px 40px}
+header{background:var(--red);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px}
+header h1{font-size:1.05rem;margin:0;flex:1}header small{opacity:.85}
+header button{background:rgba(255,255,255,.2);color:#fff;border:0;border-radius:10px;padding:6px 12px;font:inherit;font-size:.85rem}
+.sum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+.sum div{background:var(--card);border:1px solid var(--bd);border-radius:12px;text-align:center;padding:8px 2px}
+.sum b{display:block;font-size:1.35rem;line-height:1.2}.sum span{font-size:.72rem;color:var(--mu)}
+.sum .bad b{color:var(--red)}
+#mapBox{display:none;margin-bottom:12px}#map{height:300px;border-radius:14px;border:1px solid var(--bd)}
+.near{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:10px 12px;margin-bottom:12px}
+.near h2{margin:0 0 6px;font-size:.9rem;color:var(--mu);font-weight:600}
+.near .c{display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid var(--bd);font-size:.92rem}
+.near .c:first-of-type{border:0}.near .fr{color:var(--gr);font-weight:700}
+.card{background:var(--card);border:1px solid var(--bd);border-inline-start:5px solid var(--gy);border-radius:14px;padding:12px;margin-bottom:10px}
+.card.s-out{border-inline-start-color:var(--or)}.card.s-late{border-inline-start-color:var(--red)}.card.s-in{border-inline-start-color:var(--gr)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}.nm{font-weight:700;font-size:1.05rem}
+.chip{font-size:.78rem;font-weight:700;padding:2px 10px;border-radius:20px;background:var(--bd);white-space:nowrap}
+.chip.g{background:#dff3e9;color:var(--gr)}.chip.o{background:#fdf0d8;color:#8a5a00}.chip.r{background:#fbd6d6;color:#a30000}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0 6px;text-align:center}
+.stats div{background:var(--bg);border-radius:10px;padding:6px 2px}.stats b{display:block;font-size:1.05rem}.stats span{font-size:.7rem;color:var(--mu)}
+.sub{font-size:.8rem;color:var(--mu)}
+details{border-top:1px solid var(--bd);margin-top:8px;padding-top:8px}details.late{background:var(--lt);border-radius:10px;padding:8px;border:0;margin-top:8px}
+summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:10px;align-items:flex-start}summary::-webkit-details-marker{display:none}
+.oa b{display:block;font-size:.95rem}.oa small{color:var(--mu);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:62vw}
+.ot{font-weight:700;font-size:.85rem;white-space:nowrap;color:var(--or)}details.late .ot{color:var(--red)}
+.why{color:var(--red);font-size:.82rem;font-weight:700;margin-top:4px}
+.full{font-size:.85rem;color:var(--mu);margin-top:6px}
+#login{max-width:320px;margin:70px auto;display:none;background:var(--card);border-radius:14px;padding:16px;border:1px solid var(--bd)}
+#login input,#login button{width:100%;padding:10px;margin:5px 0;border-radius:10px;border:1px solid var(--bd);font:inherit;background:var(--bg);color:var(--tx)}
 #login button{background:var(--red);color:#fff;border:0;font-weight:700}
-.note{background:#fff3cd;color:#7a5800;border-radius:10px;padding:8px 12px;margin:10px 12px;font-size:.88rem}
+.note{background:#fdf0d8;color:#8a5a00;border-radius:10px;padding:8px 12px;margin:10px 0;font-size:.85rem}
 </style>
 </head>
 <body>
-<header><h1>🛵 مراقبة الطيارين</h1><small id="upd">…</small></header>
-<div id="login" class="card"><h2>دخول المشرف</h2><input id="u" placeholder="اسم المستخدم" autocomplete="username"><input id="p" type="password" placeholder="كلمة السر" autocomplete="current-password"><button id="go">دخول</button><div id="err" class="m"></div></div>
-<div id="nb" class="note" style="display:none">⚠️ إحداثيات الفرع مش متضبطة: ضيف Script properties بالاسم <b>BRANCH_LAT</b> و <b>BRANCH_LON</b> في Apps Script عشان تظهر المسافة ووقت الرجوع للمطعم.</div>
-<main id="app" style="display:none"><div id="list"></div><div id="map"></div></main>
+<header><h1>🛵 مراقبة الطيارين</h1><small id="upd"></small><button id="mapBtn">🗺️ الخريطة</button></header>
+<div id="login"><b>دخول المشرف</b><input id="u" placeholder="اسم المستخدم" autocomplete="username"><input id="p" type="password" placeholder="كلمة السر" autocomplete="current-password"><button id="go">دخول</button><div id="err" class="sub"></div></div>
+<div class="wrap" id="app" style="display:none">
+  <div id="nb" class="note" style="display:none">ضيف <b>BRANCH_LAT</b> و <b>BRANCH_LON</b> في Script properties عشان تظهر المسافة ووقت الرجوع للمطعم.</div>
+  <div class="sum" id="sum"></div>
+  <div id="mapBox"><div id="map"></div></div>
+  <div id="near"></div>
+  <div id="list"></div>
+</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
 <script>
 const API='https://script.google.com/macros/s/AKfycbzoNNPfliuE1Cp87iylF0GtJGxrYSMRfnatHjIBHefLAwIzvv8T4BQzKfFYp_G2OALr/exec';
-const LATE_MIN=35, LIVE_S=120, STALE_S=300, SPEED_KMH=25;   // اعتبار الطلب متأخر بعد ٣٥ دقيقة من خروجه
+const LATE_MIN=35, LIVE_S=120, STALE_S=300, SPEED_KMH=25;
 const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let user='',token='',map,layer,fitted=false,timer;
+let user='',token='',map,layer,fitted=false,timer,last=null;
 try{const c=JSON.parse(localStorage.getItem('rr_admin_cred')||'null');if(c){user=c.u||'';token=c.t||''}}catch(e){}
 const post=b=>fetch(API,{method:'POST',body:JSON.stringify(b)}).then(r=>r.json());
 const hm=t=>new Date(t).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'});
-const mins=ms=>Math.max(0,Math.round(ms/60000));
-const dur=m=>m<60?m+' د':Math.floor(m/60)+' س '+(m%60)+' د';
-function km(a,b){const R=6371,r=x=>x*Math.PI/180,dl=r(b[0]-a[0]),dn=r(b[1]-a[1]);const h=Math.sin(dl/2)**2+Math.cos(r(a[0]))*Math.cos(r(b[0]))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+const mins=ms=>Math.max(0,Math.round(ms/60000)), dur=m=>m<60?m+' د':Math.floor(m/60)+'س '+(m%60)+'د';
+function km(a,b){const r=x=>x*Math.PI/180,dl=r(b[0]-a[0]),dn=r(b[1]-a[1]),h=Math.sin(dl/2)**2+Math.cos(r(a[0]))*Math.cos(r(b[0]))*Math.sin(dn/2)**2;return 12742*Math.asin(Math.sqrt(h))}
+const eta=d=>Math.max(1,Math.round(d*1.3/SPEED_KMH*60));
 const outAt=o=>{const m=[...String(o.history||'').matchAll(/(?:^|;)out@(\d+)/g)];return m.length?+m[m.length-1][1]:o.updated};
 const delAt=o=>{const m=/(?:^|;)delivered@(\d+)/.exec(String(o.history||''));return m?+m[1]:o.updated};
 
 async function load(){
   let j;try{j=await post({action:'adminList',user,token})}catch(e){$('upd').textContent='⚠️ مفيش اتصال';return}
-  if(!j||!j.ok){showLogin(j&&j.error==='bad'?'بيانات غلط':'');return}
-  $('login').style.display='none';$('app').style.display='';render(j);
+  if(!j||!j.ok){showLogin();return}
+  $('login').style.display='none';$('app').style.display='';last=j;render(j);
 }
 function showLogin(m){clearInterval(timer);timer=null;$('app').style.display='none';$('login').style.display='block';$('err').textContent=m||''}
 $('go').onclick=async()=>{try{const j=await post({action:'login',user:$('u').value.trim(),pass:$('p').value});if(j.ok){user=j.user;token=j.token;try{localStorage.setItem('rr_admin_cred',JSON.stringify({u:user,t:token}))}catch(e){}start()}else $('err').textContent='بيانات غلط'}catch(e){$('err').textContent='مفيش اتصال'}};
 function start(){load();if(!timer)timer=setInterval(load,15000)}
+$('mapBtn').onclick=()=>{const b=$('mapBox'),open=b.style.display==='block';b.style.display=open?'none':'block';if(!open){initMap();setTimeout(()=>{map.invalidateSize();fitted=false;if(last)render(last)},50)}};
 
 function render(j){
-  const now=j.now||Date.now(),B=j.branch,drivers=j.drivers||[],seen=j.dseen||{},pos=j.dpos||{},asg=j.dasg||{},flt=j.dflt||{},orders=j.orders||[];
+  const now=j.now||Date.now(),B=j.branch,seen=j.dseen||{},pos=j.dpos||{},asg=j.dasg||{},flt=j.dflt||{},orders=j.orders||[];
   $('nb').style.display=B?'none':'block';
-  const rows=drivers.map(d=>{
+  const rows=(j.drivers||[]).map(d=>{
     const mine=orders.filter(o=>o.status==='out'&&o.type!=='pickup'&&(asg[o.id]||o.drv)===d.id).sort((a,b)=>outAt(a)-outAt(b));
-    const done=orders.filter(o=>o.status==='delivered'&&o.drv===d.id).map(delAt).sort((a,b)=>b-a);
-    const s=seen[d.id],f=flt[d.id]||{},p=pos[d.id],dist=(p&&B)?km(p,B):null;
-    return {d,mine,s,f,p,dist,lastDel:done[0]||0,live:s!=null&&s<LIVE_S,stale:s==null||s>STALE_S};
+    const s=seen[d.id],f=flt[d.id]||{},p=pos[d.id],done=orders.filter(o=>o.status==='delivered'&&o.drv===d.id).map(delAt).sort((a,b)=>b-a);
+    const late=mine.filter(o=>mins(now-outAt(o))>=LATE_MIN).length;
+    return {d,mine,s,f,p,dist:(p&&B)?km(p,B):null,lastDel:done[0]||0,live:s!=null&&s<LIVE_S,stale:s==null||s>STALE_S,late};
   });
-  const live=rows.filter(r=>r.live).length;$('upd').textContent=live+' لايف من '+drivers.length+' · '+hm(now);
-  // مين أقرب يعدّي على الفرع
-  const cand=rows.filter(r=>r.p&&r.dist!=null&&r.s!=null&&r.s<STALE_S&&!r.f.at).sort((a,b)=>a.mine.length-b.mine.length||a.dist-b.dist).slice(0,4);
-  let h='<div class="card near"><h2>📍 مين أقرب يستلم طلب جديد؟</h2>'+(!B?'<div class="m">محتاج إحداثيات الفرع.</div>':
-    (cand.length?cand.map(r=>'<div class="r"><span><b>'+esc(r.d.name)+'</b> · '+(r.mine.length?'معاه '+r.mine.length+' طلب':'<span style="color:var(--gr);font-weight:700">فاضي</span>')+'</span><span>'+r.dist.toFixed(1)+' كم · ~'+Math.max(1,Math.round(r.dist*1.3/SPEED_KMH*60))+' د</span></div>').join(''):'<div class="m">مفيش طيار برّه الفرع بإشارة حديثة.</div>'))+'</div>';
-  h+=rows.sort((a,b)=>(b.live-a.live)||(b.mine.length-a.mine.length)).map(r=>{
-    const {d,mine,s,f,dist}=r,n=mine.length;
-    let st,cls='';
-    if(n){st='🛵 في التوصيل';cls='o'}else if(f.at){st='🏪 في المطعم';cls='g'}else if(r.p){st='↩︎ برّه فاضي';cls='o'}else{st='⚪ مفيش إشارة';cls=''}
-    const dot=s==null?'⚪':s<LIVE_S?'🟢':'🟠';
-    let m=[];
-    if(s!=null)m.push('آخر إشارة من '+(s<60?s+' ث':mins(s*1000)+' د'));
-    if(dist!=null)m.push('بعيد عن الفرع '+dist.toFixed(1)+' كم'+(n===0&&!f.at?' · هيوصل ~'+Math.max(1,Math.round(dist*1.3/SPEED_KMH*60))+' د':''));
-    if(n)m.push('خرج من '+dur(mins(now-outAt(mine[0]))));
-    if(f.ret&&(!f.left||f.ret>=f.left))m.push('رجع المطعم '+hm(f.ret));
-    else if(f.left)m.push('طلع من المطعم '+hm(f.left));
-    if(r.lastDel)m.push('آخر تسليم '+hm(r.lastDel));
-    let oh=mine.map(o=>{
-      const el=mins(now-outAt(o)),late=el>=LATE_MIN,iss=o.chg&&o.chg.k==='drvissue'&&o.chg.d,why=[];
-      if(iss)why.push('بلّغ: '+esc(iss.rl||'')+(iss.note?' — '+esc(iss.note):''));
-      if(late){if(n>1)why.push('معاه '+n+' طلبات');if(r.stale)why.push('الإشارة مقطوعة');if(!why.length)why.push('مفيش سبب مسجّل — اسأله');}
-      return '<div class="o'+(late?' late':'')+'"><b>#'+esc(o.id)+'</b> · '+esc(o.address||'')+(o.area?' ('+esc(o.area)+')':'')+'<div class="m">خرج من '+dur(el)+(late?' ⏰ متأخر':'')+'</div>'+(why.length?'<div class="why">'+why.join(' · ')+'</div>':'')+'</div>';
-    }).join('');
-    return '<div class="card"><div class="dh"><b>'+dot+' '+esc(d.name)+'</b><span><span class="tag '+cls+'">'+st+'</span> <span class="tag">'+n+' طلب</span></span></div>'+(m.length?'<div class="m">'+m.join(' · ')+'</div>':'')+oh+'</div>';
-  }).join('');
-  $('list').innerHTML=h||'<div class="card">مفيش طيارين متسجلين.</div>';
-  draw(rows,B,mine=>mine);
+  rows.sort((a,b)=>b.late-a.late||b.mine.length-a.mine.length||b.live-a.live);
+  const cnt=f=>rows.filter(f).length;
+  $('upd').textContent='تحديث '+hm(now);
+  $('sum').innerHTML=[['لايف',cnt(r=>r.live),''],['في التوصيل',cnt(r=>r.mine.length),''],['في المطعم',cnt(r=>!r.mine.length&&r.f.at),''],['متأخر',cnt(r=>r.late),cnt(r=>r.late)?'bad':'']].map(x=>'<div class="'+x[2]+'"><b>'+x[1]+'</b><span>'+x[0]+'</span></div>').join('');
+  const cand=B?rows.filter(r=>r.dist!=null&&r.s!=null&&r.s<STALE_S&&!r.f.at).sort((a,b)=>a.mine.length-b.mine.length||a.dist-b.dist).slice(0,3):[];
+  $('near').innerHTML=B?'<div class="near"><h2>📍 الأقرب يستلم طلب جديد</h2>'+(cand.length?cand.map(r=>'<div class="c"><span><b>'+esc(r.d.name)+'</b> · '+(r.mine.length?'معاه '+r.mine.length:'<span class="fr">فاضي</span>')+'</span><span>'+r.dist.toFixed(1)+' كم · ~'+eta(r.dist)+' د</span></div>').join(''):'<div class="sub">مفيش طيار برّه الفرع بإشارة حديثة.</div>')+'</div>':'';
+  $('list').innerHTML=rows.map(r=>card(r,now)).join('')||'<div class="note">مفيش طيارين متسجّلين.</div>';
+  if(map)draw(rows,B);
 }
+function card(r,now){
+  const {d,mine,s,f,dist}=r,n=mine.length;
+  const cls=r.late?'s-late':n?'s-out':f.at?'s-in':'';
+  const st=n?['🛵 في التوصيل','o']:f.at?['🏪 في المطعم','g']:r.p?['↩︎ برّه فاضي','o']:['⚪ مفيش إشارة',''];
+  const c2=n?[dur(mins(now-outAt(mine[0]))),'خارج من']:(f.at&&f.ret)?[hm(f.ret),'وصل المطعم']:['—','في المطعم'];
+  const sub=[s!=null?'آخر إشارة '+(s<60?s+'ث':mins(s*1000)+'د'):'',(!n&&!f.at&&dist!=null)?'هيوصل ~'+eta(dist)+' د':'',(f.ret&&f.left&&f.ret>=f.left)?'رجع المطعم '+hm(f.ret):f.left?'طلع '+hm(f.left):'',r.lastDel?'آخر تسليم '+hm(r.lastDel):''].filter(Boolean).join(' · ');
+  const os=mine.map(o=>{
+    const el=mins(now-outAt(o)),late=el>=LATE_MIN,ad=String(o.address||''),main=ad.split('علامة')[0].trim(),lm=ad.includes('علامة')?ad.slice(ad.indexOf('علامة')):'',iss=o.chg&&o.chg.k==='drvissue'&&o.chg.d,why=[];
+    if(iss)why.push('بلّغ: '+esc(iss.rl||'')+(iss.note?' — '+esc(iss.note):''));
+    if(late){if(n>1)why.push('معاه '+n+' طلبات');if(r.stale)why.push('الإشارة مقطوعة');if(!why.length)why.push('مفيش سبب مسجّل — اسأله')}
+    const area=o.area||main.split(' - ')[0],rest=main.replace(area,'').replace(/^[\s-]+/,'');
+    return '<details class="'+(late?'late':'')+'"><summary><span class="oa"><b>'+esc(area)+'</b><small>'+esc(rest)+'</small></span><span class="ot">'+(late?'⏰ ':'')+dur(el)+'</span></summary>'+(why.length?'<div class="why">'+why.join(' · ')+'</div>':'')+'<div class="full">'+esc(main)+(lm?'<br>'+esc(lm):'')+'<br><bdi dir="ltr">#'+esc(o.id)+'</bdi></div></details>';
+  }).join('');
+  return '<div class="card '+cls+'"><div class="top"><span class="nm">'+(s==null?'⚪':s<LIVE_S?'🟢':'🟠')+' '+esc(d.name)+'</span><span class="chip '+st[1]+'">'+st[0]+'</span></div>'+
+    '<div class="stats"><div><b>'+n+'</b><span>طلبات</span></div><div><b>'+c2[0]+'</b><span>'+c2[1]+'</span></div><div><b>'+(dist!=null?dist.toFixed(1)+' كم':'—')+'</b><span>عن الفرع</span></div></div>'+(sub?'<div class="sub">'+sub+'</div>':'')+os+'</div>';
+}
+function initMap(){if(map)return;map=L.map('map');L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);map.setView([29.99,31.15],11);layer=L.layerGroup().addTo(map)}
 function draw(rows,B){
-  if(!map){map=L.map('map');L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);map.setView([30.0,31.2],11);layer=L.layerGroup().addTo(map)}
   layer.clearLayers();const pts=[];
   if(B){L.marker(B).addTo(layer).bindTooltip('🏪 الفرع',{permanent:true});pts.push(B)}
   rows.forEach(r=>{if(!r.p)return;pts.push(r.p);
-    L.circleMarker(r.p,{radius:9,color:r.live?'#12805c':'#d9822b',fillOpacity:.85}).addTo(layer).bindTooltip(r.d.name+' · '+r.mine.length+' طلب',{permanent:true,direction:'top'});
-    r.mine.forEach(o=>{if(o.lat!=null){const q=[o.lat,o.lon];L.circleMarker(q,{radius:4,color:'#777'}).addTo(layer).bindTooltip('#'+o.id+' '+(o.address||''));L.polyline([r.p,q],{color:'#999',weight:1,dashArray:'4'}).addTo(layer)}});
+    L.circleMarker(r.p,{radius:9,color:r.late?'#c8102e':r.live?'#12805c':'#e08a1e',fillOpacity:.85}).addTo(layer).bindTooltip(r.d.name+' · '+r.mine.length,{permanent:true,direction:'top'});
+    r.mine.forEach(o=>{if(o.lat!=null){const q=[o.lat,o.lon];L.circleMarker(q,{radius:4,color:'#777'}).addTo(layer);L.polyline([r.p,q],{color:'#999',weight:1,dashArray:'4'}).addTo(layer)}});
   });
   if(pts.length&&!fitted){fitted=true;pts.length===1?map.setView(pts[0],15):map.fitBounds(pts,{padding:[40,40],maxZoom:15})}
 }
