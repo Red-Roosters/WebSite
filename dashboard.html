@@ -490,6 +490,7 @@ main.wide{max-width:none}
       <div class="frm" style="margin-top:8px"><select id="stL" title="المستوى"><option value="staff">المستوى: موظف</option><option value="sup">المستوى: مشرف</option><option value="manager" id="stLm">المستوى: مدير</option></select><select id="stA" title="يدخل على إيه"><option value="dash">يدخل على: الداشبورد فقط</option><option value="fleet">يدخل على: مراقبة الطيارين فقط</option><option value="both">يدخل على: الاتنين</option></select><button class="btn main" id="stAdd" type="button">إنشاء</button></div>
       <div class="hint">«يدخل على» بيحدد الصفحات: الداشبورد، مراقبة الطيارين، أو الاتنين — وبيتطبّق من السيرفر نفسه (مش بس إخفاء زراير). <b>الموظف:</b> يشوف الطلبات ويغيّر حالتها ويلغي بسبب، لكن مايشوفش التحليلات ولا المبيعات ولا يقدر يرجّع طلب منتهي. <b>المشرف:</b> زي الموظف + التقارير والسجل + تعديل الطلبات المنتهية + التقييمات. <b>المدير:</b> كل الصلاحيات (ويدخل على الاتنين دايمًا). تغيير المستوى أو الدخول بيسري على طول من غير ما الموظف يسجّل خروج.</div></div>
     <div class="panel"><h2>👥 الموظفين</h2><div id="stList">⏳...</div></div>
+    <div class="panel" id="spPanel"><h2>🛡️ صلاحيات المشرف</h2><p class="hint" style="margin:0 0 10px">اختار اللي المشرف يقدر يعمله زيادة عن الموظف. التغيير بيسري فورًا على كل المشرفين (من غير ما يسجّلوا دخول تاني). المدير بيعمل كل حاجة دايمًا.</p><div id="spList">⏳...</div><div style="margin-top:10px"><button class="btn main" id="spSave" type="button">💾 حفظ الصلاحيات</button></div></div>
   </main>
   <main id="mnMain" class="hide">
     <div class="panel"><h2>🚫 إيقاف الأصناف اللي نفدت</h2>
@@ -670,7 +671,7 @@ async function loadNow(){
     overlay(j.orders);
     setLive(true); role = j.role || 'staff'; perms = j.perms || []; myName = j.name || user; applyRole();
     const fresh = j.orders.filter(o => known && !known.has(o.id) && o.status === 'new');
-    known = new Set(j.orders.map(o => o.id)); orders = j.orders; flags = j.flags || {}; drivers = j.drivers || []; dseen = j.dseen || {}; dpos = j.dpos || {}; dasg = j.dasg || {}; knownPh = new Set(j.known || []); chips(j); vfUpdate(j.vf); alUpdate(j.alerts);
+    known = new Set(j.orders.map(o => o.id)); orders = j.orders; flags = j.flags || {}; drivers = j.drivers || []; dseen = j.dseen || {}; dpos = j.dpos || {}; dasg = j.dasg || {}; dack = j.dack || {}; knownPh = new Set(j.known || []); chips(j); vfUpdate(j.vf); alUpdate(j.alerts);
     if (Array.isArray(j.soldout) && !soBusy && Date.now() - soLast > 4000) { soList = j.soldout; mnRender(); }
     { const nw = Date.now(); chDone.forEach((t, k) => { if (nw - t > 90000) chDone.delete(k); }); }
     changes = (j.changes || []).filter(c => !chDone.has(c.cid));   // اللي لسه بنرد عليه ماينفعش يرجع من تحديث قديم
@@ -979,7 +980,7 @@ function cardHtml(o){
     (o.notes ? '<div class="note">📝 ' + esc(o.notes) + '</div>' : '') +
     (o.status === 'cancelled' ? (() => { const sc = cxSrc(o); return '<div class="rsn">❌ ' + (o.reason ? 'سبب الإلغاء: ' + esc(o.reason) : 'اتلغى من غير سبب مسجّل') + (sc ? ' · ألغاه: ' + esc(sc.t) : '') + '</div>'; })() : '') +
     (o.type !== 'pickup' && o.lat != null && ACTIVE.includes(o.status) ? '<div class="note">📍 <a href="https://www.google.com/maps/dir/?api=1&destination=' + o.lat + ',' + o.lon + '" target="_blank" rel="noopener">لوكيشن العميل على الخريطة</a></div>' : '') +
-    (o.status === 'out' && o.type !== 'pickup' && drivers.length ? (() => { const dv = drivers.find(x => x.id === dasg[o.id]); return '<div class="note">🛵 الطيار: <b>' + (dv ? esc(dv.name) + ' ' + dDot(dv.id) : 'مش محدد (العميل مش شايف خريطة)') + '</b>' + (dv && dvSilent.some(e => e.os.some(x => x.id === o.id)) ? ' <span class="late">📡 بطّل يبعت موقع</span>' : '') + '</div>'; })() : '') +
+    (o.status === 'out' && o.type !== 'pickup' && drivers.length ? (() => { const dv = drivers.find(x => x.id === dasg[o.id]); return '<div class="note">🛵 الطيار: <b>' + (dv ? esc(dv.name) + ' ' + dDot(dv.id) : 'مش محدد (العميل مش شايف خريطة)') + '</b>' + (dv && dvSilent.some(e => e.os.some(x => x.id === o.id)) ? ' <span class="late">📡 بطّل يبعت موقع</span>' : '') + (dv ? (dack[o.id] ? ' <small style="color:#15803d">✅ استلم ' + new Date(dack[o.id]).toLocaleTimeString('ar-EG', {hour:'numeric', minute:'2-digit'}) + '</small>' : ' <small class="late">⏳ لسه ماأكدش الاستلام</small>') : '') + '</div>'; })() : '') +
     '<div class="acts">' + (ns ? '<button class="btn main" data-act="set" data-st="' + ns[0] + '">' + ns[1] + '</button>' : '') +
       flagBtns(o) + (o.payment !== 'cash' ? '<button class="btn ghost" data-act="paid" data-p="' + (o.paid ? 0 : 1) + '">' + (o.paid ? '↩︎ التحويل لسه ماوصلش' : '💰 تم استلام التحويل') + '</button>' : '') +
       (o.status === 'out' && o.type !== 'pickup' && drivers.length ? '<button class="btn ghost" data-act="drv">🛵 غيّر الطيار</button>' + (dasg[o.id] ? '<button class="btn ghost" data-act="drvmap">🗺️ الخريطة</button><button class="btn ghost" data-act="drvwa">📲 ابعت للطيار</button>' : '') : '') +
@@ -990,7 +991,7 @@ function cardHtml(o){
 
 /* ═══ تغيير الحالة (فوري على الشاشة، والحفظ في الخلفية بالترتيب) ═══ */
 const chain = {};
-let drivers = [], dseen = {}, dpos = {}, dasg = {};
+let drivers = [], dseen = {}, dpos = {}, dasg = {}, dack = {};
 const dAge = s => s < 60 ? 'دلوقتي' : s < 3600 ? 'من ' + Math.round(s / 60) + ' د' : 'من ' + Math.round(s / 3600) + ' س';
 const dDot = id => dseen[id] == null ? '⚪' : dseen[id] < 120 ? '🟢' : '🟠';
 /* ===== خريطة تتبع الطيار جوه الداشبورد ===== */
@@ -1254,7 +1255,7 @@ function setView(v){
   view = v;
   $('mainEl').classList.toggle('hide', v !== 'orders'); $('anMain').classList.toggle('hide', v !== 'analytics'); $('stMain').classList.toggle('hide', v !== 'staff'); $('mnMain').classList.toggle('hide', v !== 'menu'); $('cpMain').classList.toggle('hide', v !== 'coupons'); $('cuMain').classList.toggle('hide', v !== 'customers'); $('seMain').classList.toggle('hide', v !== 'settings'); $('hiMain').classList.toggle('hide', v !== 'history'); $('dvMain').classList.toggle('hide', v !== 'drivers');
   [['vOrders','orders'],['vMenu','menu'],['vAn','analytics'],['vCp','coupons'],['vCust','customers'],['vSet','settings'],['vStaff','staff'],['vHist','history'],['vDrv','drivers']].forEach(([id, k]) => $(id).classList.toggle('act', k === v));
-  if (v === 'orders') render(); if (v === 'analytics') anInit(); if (v === 'staff') stLoad(); if (v === 'menu') mnLoad(); if (v === 'coupons') cpLoad(); if (v === 'customers') { cuTab('list'); cuLoad(); } if (v === 'settings') seLoad(); if (v === 'history') hiInit(); if (v === 'drivers') { drvBarRender(); dvRender(); $('dvAddBox').classList.toggle('hide', role !== 'manager'); }
+  if (v === 'orders') render(); if (v === 'analytics') anInit(); if (v === 'staff') { stLoad(); spLoad(); } if (v === 'menu') mnLoad(); if (v === 'coupons') cpLoad(); if (v === 'customers') { cuTab('list'); cuLoad(); } if (v === 'settings') seLoad(); if (v === 'history') hiInit(); if (v === 'drivers') { drvBarRender(); dvRender(); $('dvAddBox').classList.toggle('hide', role !== 'manager'); }
 }
 $('vOrders').onclick = () => setView('orders'); $('vAn').onclick = () => setView('analytics'); $('vStaff').onclick = () => setView('staff'); $('vCp').onclick = () => setView('coupons'); $('vMenu').onclick = () => setView('menu'); $('vCust').onclick = () => setView('customers'); $('vSet').onclick = () => setView('settings'); $('vHist').onclick = () => setView('history'); $('vDrv').onclick = () => setView('drivers');
 
@@ -1646,6 +1647,24 @@ $('stList').addEventListener('click', e => {
   else if (confirm((b.dataset.a === '1' ? 'إيقاف' : 'تفعيل') + ' حساب ' + u + '؟')) stSave({username:u, active:b.dataset.a !== '1'}, b.dataset.a === '1' ? '⏸️ اتوقّف الحساب' : '▶️ اتفعّل الحساب');
 });
 
+const SP_LBL = {
+  reports:  ['التقارير وسجل الطلبات والمبيعات', 'تبويب التحليلات وسجل الطلبات وأرقام المبيعات والتسويات'],
+  finished: ['تعديل الطلبات المنتهية', 'إرجاع طلب اتسلّم أو اتلغى لحالة «جديد»'],
+  ratings:  ['متابعة التقييمات المنخفضة', 'شاشة التقييمات الضعيفة وتسجيل المتابعة مع العميل']
+};
+async function spLoad() {
+  try {
+    const j = await post({action:'permsGet', user});
+    if (!j || !j.ok) { $('spList').innerHTML = '<div class="empty">⛔ للمدير بس</div>'; return; }
+    $('spList').innerHTML = j.all.map(k => '<label style="display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line,#eee)"><input type="checkbox" data-sp="' + k + '"' + (j.perms.includes(k) ? ' checked' : '') + ' style="margin-top:4px"><span><b>' + esc((SP_LBL[k] || [k])[0]) + '</b><br><small class="hint">' + esc((SP_LBL[k] || ['', ''])[1]) + '</small></span></label>').join('');
+  } catch (e) { $('spList').innerHTML = '<div class="empty">⚠️ مفيش اتصال</div>'; }
+}
+$('spSave').onclick = async () => {
+  const perms = [...document.querySelectorAll('#spList input[data-sp]:checked')].map(x => x.dataset.sp);
+  try { const j = await post({action:'permsSave', user, perms}); if (j && j.ok) toast('✅ اتحفظت صلاحيات المشرف'); else toast('⚠️ ماتحفظتش'); }
+  catch (e) { toast('⚠️ مفيش اتصال'); }
+};
+
 /* ═══ إيقاف الأصناف اللي نفدت ═══ */
 const nz = s => String(s == null ? '' : s).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/\s+/g, ' ').trim();
 let mnSyncMsg = '', soList = [], menu = null, menuErr = '', mnQ = '', mnRows = [], soBusy = 0, soLast = 0;
@@ -2018,7 +2037,7 @@ function alUpdate(list){
   if (!$('alM').classList.contains('hide')) alRender();
 }
 function alRender(){
-  const ic = {new_wait:'🔴', stuck:'🟠', quiet:'🔕'};
+  const ic = {new_wait:'🔴', stuck:'🟠', quiet:'🔕', noack:'📵'};
   $('alList').innerHTML = alState.length ? alState.map(a => '<div class="lri"><b>' + (ic[a.type] || '🚨') + ' ' + esc(a.msg) + '</b>' +
     (a.id ? '<div class="cxa" style="margin-top:8px"><button type="button" class="btn main" data-alo="' + esc(a.id) + '">🔎 افتح الطلب</button>' + (a.phone ? '<a class="btn ghost" href="tel:' + esc(a.phone) + '">📞 اتصل</a>' : '') + '</div>' : '') + '</div>').join('') : '<div class="empty">مفيش تنبيهات دلوقتي 👌</div>';
 }

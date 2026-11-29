@@ -9,97 +9,183 @@
 <title>🛵 صفحة الطيار</title>
 <script>
 /* تثبيت كتطبيق: الـ manifest بيتبني من الرابط نفسه (بالكود والتوكن) فالتطبيق يفتح على صفحة الطيار مباشرة */
-(function(){try{var B=location.origin+location.pathname,I=function(n){return new URL(n,location.href).href};var m={name:'ريد روستر — الطيار',short_name:'الطيار',lang:'ar',dir:'rtl',start_url:location.href.split('#')[0],scope:B,display:'standalone',background_color:'#f6f1ee',theme_color:'#9E1B1B',icons:[{src:I('rr-drv-192.png'),sizes:'192x192',type:'image/png'},{src:I('rr-drv-512.png'),sizes:'512x512',type:'image/png'},{src:I('rr-drv-maskable.png'),sizes:'512x512',type:'image/png',purpose:'maskable'}]};var l=document.createElement('link');l.rel='manifest';l.href=URL.createObjectURL(new Blob([JSON.stringify(m)],{type:'application/manifest+json'}));document.head.appendChild(l);}catch(e){}})();
+(function(){try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())return;var B=location.origin+location.pathname,I=function(n){return new URL(n,location.href).href};var m={name:'ريد روستر — الطيار',short_name:'الطيار',lang:'ar',dir:'rtl',start_url:location.href.split('#')[0],scope:B,display:'standalone',background_color:'#f6f1ee',theme_color:'#9E1B1B',icons:[{src:I('rr-drv-192.png'),sizes:'192x192',type:'image/png'},{src:I('rr-drv-512.png'),sizes:'512x512',type:'image/png'},{src:I('rr-drv-maskable.png'),sizes:'512x512',type:'image/png',purpose:'maskable'}]};var l=document.createElement('link');l.rel='manifest';l.href=URL.createObjectURL(new Blob([JSON.stringify(m)],{type:'application/manifest+json'}));document.head.appendChild(l);}catch(e){}})();
 </script>
 <style>
-:root{--r:#9E1B1B;--bg:#f6f1ee;--c:#fff;--t:#222;--m:#7a6f68;--ok:#0B6E4F}
-@media(prefers-color-scheme:dark){:root{--bg:#161212;--c:#221b1b;--t:#f3ece8;--m:#a99d96}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:600 16px/1.6 Cairo,system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-header{position:sticky;top:0;background:var(--r);color:#fff;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px;z-index:5}
-header b{font-size:1.05rem}header span{font-size:.85rem;opacity:.95}
-main{padding:12px;max-width:560px;margin:auto}
-.card{background:var(--c);border-radius:16px;padding:14px;margin:0 0 12px;box-shadow:0 1px 6px rgba(0,0,0,.08)}
-.card h3{margin:0 0 4px;font-size:1.02rem;display:flex;justify-content:space-between;gap:8px}.card small{color:var(--m)}
-.row{margin:6px 0}.it{font-size:.9rem;color:var(--m)}
-.pay{padding:8px 10px;border-radius:10px;background:#FFF6E5;font-weight:800;margin:8px 0}.pay.ok{background:#E3F6EC;color:var(--ok)}
-.btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
-.btns a,.btns button{flex:1;min-width:90px;text-align:center;padding:12px 8px;border-radius:12px;border:0;font:800 .95rem Cairo,system-ui,sans-serif;text-decoration:none;cursor:pointer}
-.nav{background:#1d3f8f;color:#fff}.call{background:#e8eefc;color:#1d3f8f}.done{background:var(--r);color:#fff}.done:disabled{opacity:.6}
-.empty{text-align:center;color:var(--m);padding:40px 10px}.msg{text-align:center;color:var(--m);font-size:.8rem;padding:6px}
-.trk{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--c);border-radius:14px;padding:10px 12px;margin:0 0 4px;box-shadow:0 1px 6px rgba(0,0,0,.08);font-size:.88rem}
-.trk button{flex:0 0 auto;border:0;border-radius:10px;padding:8px 14px;font:800 .9rem Cairo,system-ui,sans-serif;background:#1d3f8f;color:#fff;cursor:pointer}.trk button.on{background:#e8eefc;color:#1d3f8f}
-.trkh{font-size:.76rem;color:var(--m);margin:0 4px 12px}
-.owe{background:#FFF6E5;color:#7A5800;border-radius:14px;padding:10px 12px;margin:0 0 12px;font-weight:800;font-size:.92rem}
-.pwab{border:0;border-radius:12px;padding:10px 14px;font:800 .9rem Cairo,system-ui,sans-serif;background:var(--r);color:#fff;cursor:pointer;margin:8px 0}
+@font-face{font-family:Plex;font-weight:500;font-display:swap;src:url(fonts/ibm-plex-sans-arabic-arabic-500-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F,U+2010-2011}
+@font-face{font-family:Plex;font-weight:500;font-display:swap;src:url(fonts/ibm-plex-sans-arabic-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+2212}
+@font-face{font-family:Plex;font-weight:700;font-display:swap;src:url(fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F,U+2010-2011}
+@font-face{font-family:Plex;font-weight:700;font-display:swap;src:url(fonts/ibm-plex-sans-arabic-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+2212}
+
+:root{--r:#9E1B1B;--bg:#E7EAED;--c:#fff;--t:#14181C;--m:#5E6A75;--ln:#D3D9DF;--y:#FFC400;--ok:#0B6E4F;--ink:#14181C}
+@media(prefers-color-scheme:dark){:root{--bg:#0E1012;--c:#1A1D21;--t:#EDEFF1;--m:#98A3AD;--ln:#2C3238;--ink:#000}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:500 16px/1.55 Plex,Tajawal,system-ui,sans-serif;padding:env(safe-area-inset-bottom) 0;font-variant-numeric:tabular-nums}
+header{position:sticky;top:0;z-index:5;background:var(--r);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 12px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+header b{font-size:1.25rem;font-weight:700;line-height:1.2}
+#sum{display:flex;gap:18px}.st{display:flex;flex-direction:column;align-items:flex-end;line-height:1.1}.st b{font-size:1.4rem}.st i{font-style:normal;font-size:.72rem;opacity:.85;font-weight:500}
+main{padding:14px;max-width:560px;margin:auto}
+.trk{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--c);padding:10px 12px 10px 10px;font-size:.88rem;min-height:56px}
+main>.trk:nth-of-type(1){border-radius:14px 14px 0 0}main>.trk:nth-of-type(3){border-radius:0 0 14px 14px;border-top:1px solid var(--ln);margin-bottom:10px}
+.trk button{flex:0 0 auto;min-width:78px;border:0;border-radius:999px;padding:9px 16px;font:700 .9rem Plex,system-ui,sans-serif;background:var(--r);color:#fff}.trk button.on{background:transparent;color:var(--t);box-shadow:inset 0 0 0 1.5px var(--ln)}
+.trkh{display:none;font-size:.78rem;line-height:1.7;color:var(--m);margin:0 4px 10px}.help .trkh{display:block}
+.hlp{display:block;margin:0 auto 14px;border:0;background:none;color:var(--m);font:500 .8rem Plex,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px}
+.owe{background:var(--ink);color:#fff;border-radius:14px;padding:12px 14px;margin:0 0 14px;font-size:.9rem}.owe b{color:var(--y);font-size:1.15rem}
+.tk{position:relative;background:var(--c);border-radius:6px 6px 16px 16px;padding:0 14px 0;margin:0 0 16px;overflow:hidden;box-shadow:0 0 0 1px var(--ln)}
+.tk.sch{box-shadow:0 0 0 2px #6D3BD2}.sched{margin:0 -14px 10px;background:#6D3BD2;color:#fff;padding:6px 14px;font-weight:700;font-size:.85rem}
+.tk-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:14px 0 10px}
+.tk-nm{font-size:1.2rem;font-weight:700;line-height:1.3}.tk-no{display:block;direction:ltr;text-align:right;font-size:.72rem;letter-spacing:.06em;color:var(--m);font-weight:500;margin-top:2px}.tk-h time{font-size:.78rem;color:var(--m);white-space:nowrap}
+.f{display:grid;grid-template-columns:58px 1fr;gap:8px;padding:7px 0;border-top:1px solid var(--ln);font-size:.95rem}.f span{color:var(--m);font-size:.78rem;padding-top:3px}
+.perf{position:relative;height:0;border-top:2px dashed var(--ln);margin:10px -14px 0}
+.perf:before,.perf:after{content:"";position:absolute;top:-11px;width:20px;height:20px;border-radius:50%;background:var(--bg)}.perf:before{inset-inline-start:-10px}.perf:after{inset-inline-end:-10px}
+.pay{margin:0 -14px;padding:14px;text-align:center;font-weight:700}
+.pay.cash{background:var(--y);color:#14181C;display:flex;justify-content:space-between;align-items:center}.pay.cash small{font-size:.85rem;font-weight:700}.pay.cash b{font-size:2rem;line-height:1;font-weight:700}.pay.cash b em{font-style:normal;font-size:.9rem;margin-inline-start:4px}
+.pay.ok{background:var(--ok);color:#fff;font-size:.95rem}
+.pay.wait{background:repeating-linear-gradient(-45deg,#FFC400 0 12px,#14181C 12px 24px);padding:0}.pay.wait span{display:block;background:#FFC400;color:#14181C;margin:8px 14px;padding:6px 8px;border-radius:6px;font-size:.88rem}
+.btns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px 0 14px}
+.btns a,.btns button{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:12px;border:0;font:700 1rem Plex,system-ui,sans-serif;text-decoration:none}
+.nav,.call,.wa{background:transparent;color:var(--t);box-shadow:inset 0 0 0 1.5px var(--t)}.done{grid-column:1/-1;min-height:58px;background:var(--r);color:#fff;font-size:1.1rem!important}.done:disabled{opacity:.6}
+.dn{margin:0 0 12px;font-size:.88rem}.dn summary{color:var(--m);padding:8px 4px;cursor:pointer}.dr{display:flex;justify-content:space-between;gap:8px;padding:8px 4px;border-top:1px solid var(--ln)}.dr span:last-child{color:var(--m);white-space:nowrap}
+.empty{text-align:center;color:var(--m);padding:56px 10px;font-size:1.05rem}.empty small{display:block;font-size:.8rem;margin-top:4px}
+.msg{text-align:center;color:var(--m);font-size:.78rem;padding:6px}
+.pwab{border:0;border-radius:999px;padding:9px 16px;font:500 .85rem Plex,system-ui,sans-serif;background:transparent;color:var(--m);box-shadow:inset 0 0 0 1px var(--ln);margin:6px 0}
 .hide{display:none!important}
+:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+
+#sup{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center}
+#sup.open{display:flex}
+#sup .sh{background:var(--c);color:var(--t);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+#sup h2{margin:0 0 4px;font-size:1.2rem}
+#sup .sp{color:var(--m);font-size:.82rem;margin:0 0 10px;line-height:1.7}
+#sup .stp{border-top:1px solid var(--ln);padding:12px 0}
+#sup .stp>b{display:block;margin-bottom:2px}
+#sup ol{margin:6px 0 10px;padding-inline-start:22px;font-size:.88rem;line-height:1.8}
+.sb{border:0;border-radius:999px;padding:10px 16px;font:700 .9rem Plex,system-ui,sans-serif;background:var(--r);color:#fff;margin:4px 0 0 6px}
+.sb.g{background:transparent;color:var(--t);box-shadow:inset 0 0 0 1.5px var(--ln)}
+#stall .sb{background:var(--y);color:#14181C;margin:8px 0 0}
+
+.ovl{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center}
+.ovl.open{display:flex}
+.ovl .sh{background:var(--c);color:var(--t);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+.ovl h2{margin:0 0 4px;font-size:1.15rem}.ovl .sp{color:var(--m);font-size:.82rem;margin:0 0 10px;line-height:1.7}
+.opt{display:block;width:100%;margin:8px 0;text-align:right;padding:13px 16px}
+#isN{width:100%;min-height:70px;border-radius:12px;padding:10px;border:1.5px solid var(--ln);background:var(--c);color:var(--t);font:inherit;margin:6px 0;box-sizing:border-box}
+#tst,#dg{white-space:pre-wrap}
+.tls{display:flex;gap:8px;margin:10px 0}
+.tls button{flex:1;border:0;border-radius:12px;padding:11px 8px;font:700 .9rem Plex,system-ui,sans-serif;background:var(--c);color:var(--t);box-shadow:inset 0 0 0 1.5px var(--ln)}
+.cnx{background:#7a1018;color:#fff;border-radius:14px;padding:12px 14px;margin:8px 0}.cnx .sm{opacity:.8;font-size:.8rem;margin:2px 0 6px}
+.issr{margin-top:8px}.isd{font-size:.82rem;color:var(--m);margin-bottom:6px}
+.iss{width:100%;border:0;border-radius:12px;padding:10px;font:700 .88rem Plex,system-ui,sans-serif;background:transparent;color:var(--t);box-shadow:inset 0 0 0 1.5px var(--ln)}
+.lgr{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--ln);padding:9px 0;font-size:.88rem}.lgr small{display:block;color:var(--m)}
+.ack{display:block;width:100%;min-height:64px;margin:4px 0 10px;border:0;border-radius:14px;background:#15803d;color:#fff;font:800 1.25rem Plex,system-ui,sans-serif;animation:ackp 1.6s ease-in-out infinite}
+.ack:disabled{animation:none;opacity:.7}
+@keyframes ackp{0%,100%{box-shadow:0 0 0 0 rgba(21,128,61,.5)}50%{box-shadow:0 0 0 9px rgba(21,128,61,0)}}
+.acked{margin:2px 0 8px;font-size:.82rem;color:#15803d;font-weight:700}
+.tk.noack{box-shadow:inset 0 0 0 2px #15803d}
+#bst{font-size:.84rem;margin:4px 0 6px;font-weight:700}
 </style>
 </head>
 <body>
-<header><b id="hn">🛵 صفحة الطيار</b><span id="sum"></span></header>
+<header><b id="hn">صفحة الطيار</b><span id="sum"></span></header>
+<script>
+window.addEventListener('error',function(e){try{var m=document.getElementById('msg');if(!m)return;m.style.cssText='color:#c0262d;font-weight:800;white-space:pre-wrap;direction:ltr;text-align:left;font-size:.8rem';m.textContent='JS error: '+(e.message||'')+' @line '+(e.lineno||'?')}catch(x){}});
+window.addEventListener('unhandledrejection',function(e){try{var m=document.getElementById('msg');if(!m)return;m.style.cssText='color:#c0262d;font-weight:800;white-space:pre-wrap;direction:ltr;text-align:left;font-size:.8rem';m.textContent='Promise error: '+((e.reason&&e.reason.message)||e.reason)}catch(x){}});
+</script>
 <main>
-<div class="trk"><span id="trkS">📍 مشاركة موقعك: متوقفة</span><button id="trkB" type="button">شغّل</button></div>
-<div class="trkh">💡 المتصفح بيوقف الموقع أول ما الصفحة تنزل الخلفية أو الشاشة تتقفل. عشان العميل يشوف مكانك طول الطريق: سيب الصفحة مفتوحة والشاشة شغّالة (مش هتنطفي لوحدها)، واستخدم تطبيق OwnTracks لو عايز الموقع يفضل شغّال والموبايل مقفول.</div>
+<div class="trk"><span id="trkS">الشغل واقف — مكانك مش ظاهر للإدارة</span><button id="trkB" type="button">ابدأ الشغل</button></div>
+<div class="trkh">المتصفح بيوقف الموقع أول ما الصفحة تنزل الخلفية أو الشاشة تتقفل. عشان العميل يشوف مكانك طول الطريق: سيب الصفحة مفتوحة والشاشة شغّالة (مش هتنطفي لوحدها)، واستخدم تطبيق OwnTracks لو عايز الموقع يفضل شغّال والموبايل مقفول.</div>
 <div class="trk"><span id="pshS">🔔 إشعارات الطلبات: متوقفة</span><button id="pshB" type="button">فعّل</button></div>
 <div class="trkh">🔔 فعّلها عشان يجيلك إشعار أول ما الفرع يديلك طلب جديد، حتى لو الصفحة مقفولة. على الآيفون لازم تكون ثبّت التطبيق على الشاشة الرئيسية الأول.</div>
+<button class="hlp" type="button" onclick="document.querySelector('main').classList.toggle('help')">إزاي أضمن إن الموقع والإشعارات مايقفوش؟</button>
 <div class="owe hide" id="owe"></div>
-<div id="list"><div class="empty">⏳ بنحمّل طلباتك...</div></div><div class="msg" id="msg"></div>
-<div class="msg"><button class="pwab hide" id="pwaBtn" type="button">📲 ثبّت التطبيق على الموبايل</button></div>
+<div class="owe hide" id="upd">فيه نسخة أحدث من التطبيق — اطلب الرابط الجديد من المطعم وثبّتها فوق القديمة.</div>
+<div class="owe hide" id="qb"></div>
+<div id="list"><div class="empty">بنحمّل طلباتك...</div></div><details class="dn hide" id="dn"><summary id="dnS"></summary><div id="dnL"></div></details><div class="msg" id="msg"></div><div class="msg" id="dbg" style="font-size:.7rem;opacity:.7"></div>
+<div class="msg"><button class="pwab" id="sndBtn" type="button">جرّب صوت التنبيه</button></div>
+<div class="msg"><button class="pwab hide" id="pwaBtn" type="button">ثبّت التطبيق على الموبايل</button></div>
 </main>
 <script>
+const APP_VER=5;
+const NATIVE=!!(window.Capacitor&&typeof Capacitor.isNativePlatform==='function'&&Capacitor.isNativePlatform());   // true جوه تطبيق Capacitor بس — على الويب الصفحة بتشتغل زي ما هي
 const API='https://script.google.com/macros/s/AKfycbzoNNPfliuE1Cp87iylF0GtJGxrYSMRfnatHjIBHefLAwIzvv8T4BQzKfFYp_G2OALr/exec',Q=new URLSearchParams(location.search);
 let D=Q.get('d')||'',T=Q.get('t')||'';
 try{if(D&&T){localStorage.setItem('rr_d',D);localStorage.setItem('rr_t',T)}else{D=localStorage.getItem('rr_d')||'';T=localStorage.getItem('rr_t')||''}}catch(e){}   // لو التطبيق اتفتح من غير الرابط الكامل نستخدم آخر رابط اتفتح
 const $=id=>document.getElementById(id),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let busy=false,lastN=-1,curN=0;
+let busy=false,lastN=-1,curN=0,LASTJ=null,ISS={};
 const ago=t=>{const m=Math.max(0,Math.round((Date.now()-t)/60000));return m<1?'دلوقتي':m<60?'من '+m+' د':'من '+Math.floor(m/60)+' س '+(m%60)+' د'};
 const sl=t=>{const k=x=>new Date(x).toDateString();return (k(t)===k(Date.now())?'النهاردة':k(t)===k(Date.now()+864e5)?'بكرة':new Date(t).toLocaleDateString('ar-EG',{day:'numeric',month:'short'}))+' '+new Date(t).toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'})};
 function nav(o){return o.lat!=null?'https://www.google.com/maps/dir/?api=1&destination='+o.lat+','+o.lon+'&travelmode=driving':'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((o.address||'')+' '+(o.area||''))}
 function card(o){
-  const items=(o.items||[]).map(i=>esc(i.q+'× '+i.n)).join('، ');
-  const pay=o.payment==='cash'?'<div class="pay">💵 كاش — حصّل <b>'+o.total+' ج.م</b></div>':o.paid?'<div class="pay ok">✅ مدفوع (تحويل) — مفيش تحصيل</div>':'<div class="pay">⏳ التحويل لسه متأكدش — كلّم الفرع قبل التسليم</div>';
-  return '<div class="card"'+(o.sched?' style="border:2px solid #7C3AED"':'')+'><h3><span>#'+esc(o.id)+' · '+esc(o.name)+'</span><small>'+ago(o.time)+'</small></h3>'+
-    (o.sched?'<div class="pay" style="background:#EDE5FF;color:#4C1D95">⏰ ميعاد التسليم: '+sl(o.sched)+'</div>':'')+'<div class="row">📍 '+esc(o.address)+(o.area?' ('+esc(o.area)+')':'')+'</div>'+
-    '<div class="row it">🧾 '+items+'</div>'+(o.notes?'<div class="row it">📝 '+esc(o.notes)+'</div>':'')+pay+
-    '<div class="btns"><a class="nav" target="_blank" rel="noopener" href="'+nav(o)+'">🧭 ملاحة</a><a class="call" href="tel:'+esc(o.phone)+'">📞 اتصال</a>'+
-    '<button class="done" data-id="'+esc(o.id)+'">✅ تم التسليم</button></div></div>';
+  const items=(o.items||[]).map(i=>esc(i.q+'× '+i.n)).join('، '),pend=qGet().some(z=>z.id===o.id);
+  const pay=o.payment==='cash'?'<div class="pay cash"><small>حصّل من العميل</small><b>'+o.total+'<em>ج.م</em></b></div>':o.paid?'<div class="pay ok">مدفوع بالتحويل — مفيش تحصيل</div>':'<div class="pay wait"><span>التحويل لسه متأكدش — كلّم الفرع قبل التسليم</span></div>';
+  return '<div class="tk'+(o.sched?' sch':'')+(o.ack?'':' noack')+'">'+(o.sched?'<div class="sched">ميعاد التسليم: '+sl(o.sched)+'</div>':'')+
+    '<div class="tk-h"><div><div class="tk-nm">'+esc(o.name)+'</div><span class="tk-no">#'+esc(o.id)+'</span></div><time>'+ago(o.time)+'</time></div>'+
+    (window.ackRow?ackRow(o):'')+'<div class="f"><span>العنوان</span><div>'+esc(o.address)+(o.area?' ('+esc(o.area)+')':'')+'</div></div>'+
+    '<div class="f"><span>الطلب</span><div>'+items+'</div></div>'+(o.notes?'<div class="f"><span>ملاحظة</span><div>'+esc(o.notes)+'</div></div>':'')+
+    '<div class="perf"></div>'+pay+
+    '<div class="btns"><a class="nav" target="_blank" rel="noopener" href="'+nav(o)+'">اللوكيشن</a><a class="call" href="tel:'+esc(o.phone)+'">اتصال</a><a class="wa" target="_blank" rel="noopener" href="'+wa(o.phone)+'">واتساب</a>'+
+    '<button class="done" data-id="'+esc(o.id)+'"'+(pend?' disabled':'')+'>'+(pend?'مستني الإرسال':'تم التسليم')+'</button></div>'+(window.issRow?issRow(o):'')+'</div>';
 }
 async function load(){
   if(!D||!T){$('list').innerHTML='<div class="empty">⚠️ الرابط ناقص — اطلب الرابط الصحيح من المطعم.</div>';return}
   try{
-    const r=await fetch(API+'?action=drvorders&d='+encodeURIComponent(D)+'&t='+encodeURIComponent(T)),j=await r.json();
+    if(qGet().length)await qFlush();const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),20000);let r;try{r=await fetch(API+'?action=drvorders&d='+encodeURIComponent(D)+'&t='+encodeURIComponent(T),{signal:ac.signal})}finally{clearTimeout(tm)}const j=await r.json();
     if(!j.ok){$('list').innerHTML='<div class="empty">⛔ الرابط غير صالح أو اتغيّر — اطلب رابط جديد من المطعم.</div>';return}
-    $('hn').textContent='🛵 '+j.name;document.title='🛵 '+j.name+(j.orders.length?' ('+j.orders.length+')':'');
-    $('sum').textContent='اتسلّم النهاردة: '+j.today.n+' · كاش: '+j.today.cash+' ج';
-    const ow=j.owed||{n:0,amt:0};$('owe').innerHTML=ow.n?'💵 كاش معاك لسه ماتسلّمش للمطعم: <b>'+ow.amt+' ج</b> ('+ow.n+' طلب) — سلّمه للفرع واطلب التسوية':'';$('owe').classList.toggle('hide',!ow.n);
-    $('list').innerHTML=j.orders.length?j.orders.map(card).join(''):'<div class="empty">مفيش طلبات معاك دلوقتي 🙌</div>';
-    if(lastN>=0&&j.orders.length>lastN&&navigator.vibrate)navigator.vibrate([200,100,200]);lastN=j.orders.length;curN=j.orders.length;
+    $('hn').textContent=j.name;document.title='🛵 '+j.name+(j.orders.length?' ('+j.orders.length+')':'');
+    $('sum').innerHTML='<span class="st"><b>'+j.today.n+'</b><i>اتسلّم النهاردة</i></span><span class="st"><b>'+j.today.cash+'</b><i>ج كاش</i></span>';
+    const ow=j.owed||{n:0,amt:0};$('owe').innerHTML=ow.n?'كاش معاك لسه ماتسلّمش للمطعم: <b>'+ow.amt+' ج</b> ('+ow.n+' طلب) — سلّمه للفرع واطلب التسوية':'';$('owe').classList.toggle('hide',!ow.n);
+    LASTJ=j;ISS={};(j.iss||[]).forEach(x=>{if(!ISS[x.id]||x.t>ISS[x.id].t)ISS[x.id]=x});try{window.cnlPaint&&cnlPaint(j)}catch(e){}
+    $('list').innerHTML=j.orders.length?j.orders.map(card).join(''):'<div class="empty">مفيش طلبات معاك دلوقتي<small>هيجيلك تنبيه بصوت أول ما يوصل طلب</small></div>';
+    $('upd').classList.toggle('hide',!(j.appv&&j.appv>APP_VER));qbPaint();
+    const dn=j.done||[];$('dn').classList.toggle('hide',!dn.length);$('dnS').textContent='اتسلّم النهاردة ('+dn.length+')';
+    $('dnL').innerHTML=dn.map(o=>'<div class="dr"><span>#'+esc(o.id)+' · '+esc(o.name)+'</span><span>'+(o.payment==='cash'?o.total+' ج كاش':'مدفوع')+' · '+new Date(o.t).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})+'</span></div>').join('');
+    if(lastN>=0&&j.orders.length>lastN)alarm();lastN=j.orders.length;curN=j.orders.length;if(curN)idleSince=Date.now();nSync();
     $('msg').textContent='آخر تحديث: '+new Date().toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'});
     trkSend();trkPaint();
-  }catch(e){$('msg').textContent='⚠️ مفيش اتصال — هنحاول تاني'}
+  }catch(e){$('msg').textContent='⚠️ مفيش اتصال أو النت بطيء — هنحاول تاني ('+(e&&e.name||'')+')'}
 }
 $('list').addEventListener('click',async e=>{
   const b=e.target.closest('.done');if(!b||busy)return;
   if(!confirm('تأكيد تسليم الطلب #'+b.dataset.id+'؟'))return;
   busy=true;b.disabled=true;b.textContent='⏳...';
-  try{const r=await fetch(API,{method:'POST',body:JSON.stringify({action:'drvDeliver',d:D,t:T,id:b.dataset.id})}),j=await r.json();
+  try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),20000);const r=await fetch(API,{method:'POST',signal:ac.signal,body:JSON.stringify({action:'drvDeliver',d:D,t:T,id:b.dataset.id})}),j=await r.json();clearTimeout(tm);
     if(!j.ok)alert('⚠️ مقدرناش نسجّل التسليم'+(j.error==='forbidden'?' (الطلب مش على حسابك أو اتسلّم)':'')+' — جرّب تاني');
-  }catch(x){alert('⚠️ مفيش اتصال — جرّب تاني')}
+  }catch(x){const q=qGet();if(!q.some(z=>z.id===b.dataset.id)){q.push({id:b.dataset.id,t:Date.now()});qSet(q)}b.textContent='مستني الإرسال';alert('مفيش نت دلوقتي — التسليم اتسجّل عندك وهيتبعت لوحده أول ما النت يرجع.');qbPaint()}
   busy=false;load();
 });
 
 /* ═══ مشاركة موقع الطيار (بديل/مكمّل لتطبيق OwnTracks): بتتبعت بس لما يكون معاك طلبات في الطريق ═══ */
-const TS={on:false,w:null,pos:null,sent:0,sentTry:0,wl:null,err:''};
+const TS={on:false,w:null,pos:null,sent:0,sentTry:0,wl:null,err:'',auto:false};
+let idleSince=Date.now();
+const QK='rr_q',qGet=()=>{try{return JSON.parse(localStorage.getItem(QK)||'[]')}catch(e){return[]}},qSet=a=>{try{localStorage.setItem(QK,JSON.stringify(a))}catch(e){}};
+function qbPaint(){const n=qGet().length;$('qb').textContent=n?n+' تسليم مستني النت — هيتبعت لوحده أول ما النت يرجع':'';$('qb').classList.toggle('hide',!n)}
+async function qFlush(){const q=qGet();if(!q.length)return;const keep=[];
+  for(const x of q){try{const r=await fetch(API,{method:'POST',body:JSON.stringify({action:'drvDeliver',d:D,t:T,id:x.id})}),j=await r.json();if(!j.ok&&j.error!=='forbidden'&&j.error!=='auth')keep.push(x)}catch(e){keep.push(x)}}
+  qSet(keep);qbPaint()}
+window.addEventListener('online',()=>load());
+const wa=p=>{p=String(p||'').replace(/\D/g,'');if(p.slice(0,2)==='00')p=p.slice(2);else if(p[0]==='0')p='20'+p.slice(1);return 'https://wa.me/'+p};
+
+let AC=null;
+function audioCtx(){try{if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(C)AC=new C()}if(AC&&AC.state==='suspended')AC.resume()}catch(e){}return AC}
+function alarm(){
+  try{if(navigator.vibrate)navigator.vibrate([500,200,500,200,500,200,500,200,500])}catch(e){}
+  const c=audioCtx();if(!c)return;const t0=c.currentTime+0.05;
+  for(let i=0;i<10;i++){const o=c.createOscillator(),g=c.createGain();o.type='square';o.frequency.value=i%2?700:1100;g.gain.value=0.9;o.connect(g);g.connect(c.destination);const s=t0+i*0.45;o.start(s);o.stop(s+0.36)}
+}
+document.addEventListener('click',audioCtx);document.addEventListener('touchstart',audioCtx,{passive:true});
+$('sndBtn').addEventListener('click',()=>{audioCtx();alarm()});
+
+$('trkB').addEventListener('click',()=>{try{TS.on?trkStop():trkStart()}catch(e){TS.err='خطأ: '+(e&&e.message||e);trkPaint()}});
 function trkPaint(){
   const s=$('trkS'),b=$('trkB');
-  if(!TS.on){s.textContent='📍 مشاركة موقعك: متوقفة';b.textContent='شغّل';b.className='';return}
-  b.textContent='إيقاف';b.className='on';
+  if(!TS.on){s.textContent=TS.auto?'اتقفل لوحده — مفيش طلبات من 3 ساعات. ابدأ الشغل لما ترجع':'الشغل واقف — مكانك مش ظاهر للإدارة';b.textContent='ابدأ الشغل';b.className='';return}
+  b.textContent='أنهي الشغل';b.className='on';
   if(TS.err){s.textContent='⚠️ '+TS.err;return}
-  if(!TS.pos){s.textContent='📡 بندوّر على الـ GPS...';return}
-  if(!curN){s.textContent='🟢 الموقع شغّال — مش بنبعته لأن مفيش طلبات معاك';return}
-  s.textContent=TS.sent?'🟢 موقعك بيوصل للعميل (آخر إرسال من '+Math.round((Date.now()-TS.sent)/1000)+' ث)':'🟡 جاري إرسال موقعك...';
+  if(!TS.pos){s.textContent='بندوّر على الـ GPS...';return}
+  s.textContent=TS.sent?'شغّال — موقعك بيوصل للإدارة (آخر إرسال من '+Math.round((Date.now()-TS.sent)/1000)+' ث)':'جاري إرسال موقعك...';
 }
-async function trkWake(){try{if(TS.on&&'wakeLock' in navigator&&!TS.wl){TS.wl=await navigator.wakeLock.request('screen');TS.wl.addEventListener('release',()=>{TS.wl=null})}}catch(e){}}
-function trkStart(){
+async function trkWake(){try{if(!NATIVE&&TS.on&&'wakeLock' in navigator&&!TS.wl){TS.wl=await navigator.wakeLock.request('screen');TS.wl.addEventListener('release',()=>{TS.wl=null})}}catch(e){}}
+function trkStart(){idleSince=Date.now();TS.auto=false;
+  if(NATIVE){TS.on=true;TS.err='';try{localStorage.setItem('rr_share','1')}catch(e){}nPerm();nSync();trkPaint();return}
   if(!navigator.geolocation){TS.on=true;TS.err='الجهاز مش بيدعم تحديد الموقع';trkPaint();return}
   TS.on=true;TS.err='';try{localStorage.setItem('rr_share','1')}catch(e){}
   if(TS.w!=null)navigator.geolocation.clearWatch(TS.w);
@@ -107,14 +193,45 @@ function trkStart(){
     e=>{TS.err=e.code===1?'الموقع مش مسموح — فعّله من إعدادات المتصفح ثم دوس «شغّل»':'تعذّر تحديد موقعك — اتأكد إن الـ GPS شغّال';trkPaint()},{enableHighAccuracy:true,maximumAge:5000,timeout:25000});
   trkWake();trkPaint();
 }
-function trkStop(){TS.on=false;if(TS.w!=null&&navigator.geolocation)navigator.geolocation.clearWatch(TS.w);TS.w=null;TS.pos=null;TS.sent=0;try{localStorage.removeItem('rr_share')}catch(e){}if(TS.wl){TS.wl.release().catch(()=>{});TS.wl=null}trkPaint()}
+function trkStop(){TS.on=false;if(TS.w!=null&&navigator.geolocation)navigator.geolocation.clearWatch(TS.w);TS.w=null;TS.pos=null;TS.sent=0;try{localStorage.removeItem('rr_share')}catch(e){}if(TS.wl){TS.wl.release().catch(()=>{});TS.wl=null}if(NATIVE)nSync();trkPaint()}
 async function trkSend(force){
-  if(!TS.on||!TS.pos||!curN||(!force&&Date.now()-TS.sentTry<20000))return;TS.sentTry=Date.now();
+  if(!TS.on||!TS.pos||(!force&&Date.now()-TS.sentTry<20000))return;TS.sentTry=Date.now();
   try{const r=await fetch(API,{method:'POST',keepalive:true,body:JSON.stringify({action:'drvPos',d:D,t:T,lat:TS.pos.lat,lon:TS.pos.lon,acc:TS.pos.acc,vel:TS.pos.v})}),j=await r.json();if(j&&j.ok)TS.sent=Date.now()}catch(e){}
   trkPaint();
 }
-$('trkB').addEventListener('click',()=>TS.on?trkStop():trkStart());
-setInterval(()=>{trkSend();trkPaint()},10000);
+/* ═══ تتبّع الخلفية (تطبيق أندرويد / Capacitor): خدمة Foreground بإشعار ثابت — بتشتغل بس طول ما معاك طلبات، وبتتقفل أوتوماتيك بعد آخر تسليم ═══ */
+let BG=null,GEO=null,PLUGERR='';try{if(NATIVE){if(typeof Capacitor.registerPlugin==='function'){BG=Capacitor.registerPlugin('BackgroundGeolocation');GEO=Capacitor.registerPlugin('Geolocation')}
+else{const C=Capacitor;BG={addWatcher:(o,cb)=>Promise.resolve(C.nativeCallback('BackgroundGeolocation','addWatcher',o,cb)),removeWatcher:o=>C.nativePromise('BackgroundGeolocation','removeWatcher',o),openSettings:()=>C.nativePromise('BackgroundGeolocation','openSettings',{})};
+GEO={checkPermissions:()=>C.nativePromise('Geolocation','checkPermissions',{}),requestPermissions:o=>C.nativePromise('Geolocation','requestPermissions',o||{})}}}}catch(e){PLUGERR=String(e&&e.message||e)}
+$('dbg').textContent='نسخة التطبيق '+APP_VER+(PLUGERR?' | plugin error: '+PLUGERR:'');
+async function nPerm(){   // بيطلب إذن الموقع أول ما الطيار يدوس «شغّل» (من غير ما يستنى طلب)
+  try{
+    let p=await GEO.checkPermissions();
+    if(p.location!=='granted')p=await GEO.requestPermissions({permissions:['location']});
+    if(p.location!=='granted'){TS.err='الموقع مش مسموح للتطبيق — فعّله من الإعدادات';trkPaint();if(confirm('التطبيق محتاج إذن الموقع عشان العميل يشوف مكانك. تفتح الإعدادات؟'))BG.openSettings()}
+    else{TS.err='';trkPaint()}
+  }catch(e){/* بلجن Geolocation مش متركّب في التطبيق — BackgroundGeolocation بيطلب إذن الموقع بنفسه أول ما التتبّع يبدأ */}
+}
+let nwId=null,nq=Promise.resolve();
+function nSync(){if(!NATIVE)return;nq=nq.then(async()=>{
+  const want=TS.on;
+  if(want&&nwId==null){
+    try{nwId=await BG.addWatcher({backgroundTitle:'ريد روستر — موقعك بيوصل للعميل',backgroundMessage:'الشغل شغّال — دوس «أنهي الشغل» لما تخلّص',requestPermissions:true,stale:false,distanceFilter:10},(l,e)=>{
+      if(e){TS.err=e.code==='NOT_AUTHORIZED'?'الموقع مش مسموح للتطبيق — فعّله من الإعدادات':'تعذّر تحديد موقعك — اتأكد إن الـ GPS شغّال';
+        if(e.code==='NOT_AUTHORIZED'&&confirm('التطبيق محتاج إذن الموقع عشان العميل يشوف مكانك. تفتح الإعدادات؟'))BG.openSettings();
+        trkPaint();return}
+      TS.err='';TS.pos={lat:l.latitude,lon:l.longitude,acc:l.accuracy,v:l.speed||0};trkSend();trkPaint()})}
+    catch(x){TS.err='تعذّر تشغيل التتبّع — '+String(x&&(x.message||x.code)||x);trkPaint()}
+  }else if(!want&&nwId!=null){const id=nwId;nwId=null;try{await BG.removeWatcher({id})}catch(x){}TS.pos=null;TS.sent=0;trkPaint()}
+}).catch(()=>{})}
+if(NATIVE){
+  document.querySelectorAll('.trkh').forEach((e,i)=>{e.textContent=i?'🔔 هيجيلك إشعار أول ما الفرع يديلك طلب جديد، حتى لو التطبيق مقفول.':'💡 التتبّع بيشتغل طول ما إنت مفعّله حتى لو مفيش طلبات والشاشة اتقفلت (هيظهر إشعار ثابت). دوس «أنهي الشغل» لما تخلّص (وبيقفل لوحده بعد 3 ساعات من غير طلبات). لو بيقف: إعدادات الموبايل ▸ التطبيقات ▸ ريد روستر طيار ▸ البطارية ▸ «بدون قيود».'});
+  const ch=document.createElement('button');ch.type='button';ch.textContent='🔄 تغيير حساب الطيار';ch.className='pwab';ch.style.cssText='background:transparent;color:var(--m);text-decoration:underline;font-weight:600';
+  ch.onclick=()=>{if(!confirm('تغيير حساب الطيار؟ هتحتاج تلصق رابط جديد.'))return;trkStop();try{['rr_d','rr_t','rr_share'].forEach(k=>localStorage.removeItem(k))}catch(e){}location.href='index.html?reset=1'};
+  document.querySelector('main').appendChild(ch);
+}
+
+setInterval(()=>{if(TS.on&&!curN&&Date.now()-idleSince>10800000){trkStop();TS.auto=true}trkSend();trkPaint()},10000);
 try{if(localStorage.getItem('rr_share')==='1')trkStart()}catch(e){}
 
 load();setInterval(()=>{if(!document.hidden)load()},20000);
@@ -125,7 +242,7 @@ document.addEventListener('visibilitychange',()=>{
   if(document.hidden){hiddenAt=Date.now();trkSend(true)}
   else{
     load();trkWake();
-    if(TS.on&&curN&&hiddenAt&&Date.now()-hiddenAt>30000){
+    if(!NATIVE&&TS.on&&hiddenAt&&Date.now()-hiddenAt>30000){
       const m=Math.round((Date.now()-hiddenAt)/60000);
       $('trkS').textContent='⚠️ الموقع كان واقف '+(m<1?'شوية':m+' د')+' لأن الصفحة كانت في الخلفية — العميل ماكانش شايف مكانك';
       setTimeout(trkPaint,8000);
@@ -149,8 +266,25 @@ addEventListener('pagehide',()=>trkSend(true));
     let on=false;try{on=!!(OS&&OS.User.PushSubscription.optedIn)&&Notification.permission==='granted'}catch(e){}
     s.textContent=on?'🔔 إشعارات الطلبات شغّالة':'🔕 إشعارات الطلبات متوقفة';b.textContent=on?'مفعّلة':'فعّل';b.className=on?'on':'';b.disabled=on;
   }
-  b.addEventListener('click',async()=>{if(!OS){s.textContent='⏳ استنى ثانية وجرّب تاني...';return}
+  b.addEventListener('click',async()=>{if(NATIVE)return;if(!OS){s.textContent='⏳ استنى ثانية وجرّب تاني...';return}
     try{await OS.Notifications.requestPermission();await OS.User.PushSubscription.optIn()}catch(e){}paint()});
+  function nativePush(){   // OneSignal SDK الأصلي (بلجن onesignal-cordova-plugin) — نفس الـ external id بتاع الويب فالباك إند مش بيتغيّر
+    let n=0;b.style.display='';
+    (function go(){
+      const O=window.plugins&&window.plugins.OneSignal;
+      if(!O){if(n++<20)return setTimeout(go,500);s.textContent='🔕 إشعارات التطبيق مش متاحة (راجع إعداد OneSignal للتطبيق في الـ README)';b.style.display='none';return}
+      window.RR_APPID=APP;window.rrSubInfo=async()=>{const r={};try{r.perm=await O.Notifications.getPermissionAsync()}catch(e){}try{r.opt=await O.User.pushSubscription.getOptedInAsync()}catch(e){}try{r.id=await O.User.pushSubscription.getIdAsync()}catch(e){}try{r.tok=await O.User.pushSubscription.getTokenAsync()}catch(e){}try{r.ext=await O.User.getExternalId()}catch(e){}return r};
+      const ask=async()=>{let ok=false;try{if(T)O.login('drv_'+T);ok=await O.Notifications.requestPermission(true)}catch(e){s.textContent='🔕 تعذّر تفعيل الإشعارات';return}
+        if(!ok){s.textContent='🔕 الإشعارات مقفولة — فعّلها من إعدادات التطبيق';b.textContent='فعّل';b.className='';b.disabled=false;return}
+        s.textContent='⏳ بنسجّل الجهاز في خدمة الإشعارات...';
+        for(let i=0;i<10;i++){const r=await window.rrSubInfo();if(r.id&&r.opt!==false){s.textContent='🔔 إشعارات الطلبات شغّالة';b.textContent='مفعّلة';b.className='on';b.disabled=true;return}await new Promise(z=>setTimeout(z,1500))}
+        s.textContent='🔕 الجهاز لسه مش متسجّل في الإشعارات — افتح «جهّز الموبايل» ثم «تشخيص الإشعارات»';b.textContent='جرّب تاني';b.className='';b.disabled=false};
+      try{O.initialize(APP);if(T)O.login('drv_'+T)}catch(e){}
+      try{O.Notifications.addEventListener('foregroundWillDisplay',()=>{setTimeout(load,1500)})}catch(e){}
+      b.addEventListener('click',ask);ask();
+    })();
+  }
+  if(NATIVE){nativePush();return}
   paint();if(!sup||!T)return;
   const sc=document.createElement('script');sc.src='https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js';sc.defer=true;document.head.appendChild(sc);
   window.OneSignalDeferred=window.OneSignalDeferred||[];
@@ -163,12 +297,155 @@ addEventListener('pagehide',()=>trkSend(true));
 
 /* ═══ تثبيت كتطبيق (PWA) ═══ */
 (function(){
-  const pb=$('pwaBtn');let dip=null;const st=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  if(NATIVE)return;const pb=$('pwaBtn');let dip=null;const st=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
   addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;if(!st())pb.classList.remove('hide')});
   addEventListener('appinstalled',()=>{pb.classList.add('hide');dip=null});
   if(/iphone|ipad|ipod/i.test(navigator.userAgent)&&!st())pb.classList.remove('hide');
   pb.addEventListener('click',()=>{if(dip){dip.prompt();dip.userChoice.then(()=>{dip=null;pb.classList.add('hide')}).catch(()=>{})}else alert('آيفون: دوس زر المشاركة ⬆️ ثم «إضافة إلى الشاشة الرئيسية».\nأندرويد: من قايمة المتصفح ⋮ اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».')});
   if('serviceWorker' in navigator)addEventListener('load',()=>{navigator.serviceWorker.register('staff-sw.js',{scope:location.pathname}).catch(()=>{})});
+})();
+</script>
+
+<div id="sup"><div class="sh"></div></div>
+<script>
+/* ═══ تجهيز الموبايل: صلاحية الموقع + البطارية (حسب نوع الموبايل) + الإشعارات ═══ */
+(function(){
+  if(!NATIVE)return;
+  const UA=navigator.userAgent;
+  const BR=/xiaomi|redmi|poco|miui|hyperos/i.test(UA)?'xiaomi':/realme|rmx\d|oppo|cph\d/i.test(UA)?'oppo':/vivo|iqoo/i.test(UA)?'vivo':/huawei|honor/i.test(UA)?'huawei':/samsung|sm-[a-z0-9]/i.test(UA)?'samsung':/tecno|infinix|itel/i.test(UA)?'tecno':'other';
+  const NAME={xiaomi:'شاومي / ريدمي / بوكو',oppo:'أوبو / ريلمي',vivo:'فيفو',huawei:'هواوي / هونر',samsung:'سامسونج',tecno:'تكنو / إنفينكس / آيتل',other:''};
+  const STEPS={
+    samsung:['من صفحة التطبيق دوس «البطارية»','اختار «غير مقيّد (Unrestricted)»','بعدها: إعدادات الموبايل ▸ البطارية ▸ حدود الاستخدام في الخلفية ▸ «تطبيقات لا تنام أبداً» وضيف ريد روستر طيار'],
+    xiaomi:['دوس «التشغيل التلقائي (Autostart)» وفعّله','ارجع ودوس «توفير البطارية» ▸ «بدون قيود (No restrictions)»','افتح التطبيقات الأخيرة، دوس مطوّل على كارت ريد روستر واختار «قفل (Lock)»'],
+    oppo:['دوس «استخدام البطارية» وفعّل «السماح بالنشاط في الخلفية»','فعّل «التشغيل التلقائي (Auto launch)»','افتح التطبيقات الأخيرة واقفل كارت التطبيق (Lock)'],
+    vivo:['إعدادات ▸ البطارية ▸ إدارة استهلاك الخلفية ▸ ريد روستر طيار ▸ «السماح باستهلاك عالي في الخلفية»','فعّل «التشغيل التلقائي» للتطبيق'],
+    huawei:['إعدادات ▸ البطارية ▸ تشغيل التطبيقات ▸ ريد روستر طيار','اختار «إدارة يدوية» وفعّل الثلاثة: التشغيل التلقائي والتشغيل الثانوي والتشغيل في الخلفية'],
+    tecno:['من صفحة التطبيق ▸ «البطارية» ▸ «بدون قيود»','فعّل «التشغيل التلقائي» من مدير الهاتف (Phone Master)'],
+    other:['من صفحة التطبيق دوس «البطارية»','اختار «غير مقيّد / بدون قيود»']
+  };
+  const RB=(()=>{try{return Capacitor.registerPlugin('RRBattery')}catch(e){return null}})();
+  const S=$('sup'),li=a=>'<ol>'+a.map(x=>'<li>'+x+'</li>').join('')+'</ol>';
+  function open(){render();S.classList.add('open')}
+  function close(){S.classList.remove('open')}
+  function render(){
+    S.querySelector('.sh').innerHTML=
+    '<h2>جهّز موبايلك (مرة واحدة)</h2><p class="sp">3 خطوات بتخلّي الموقع والإشعارات يفضلوا شغّالين والشاشة مقفولة. أسماء القوائم ممكن تختلف شوية حسب الموبايل.</p>'+
+    '<div class="stp"><b>1) الموقع «طول الوقت»</b>'+li(['دوس «الأذونات» ▸ «الموقع»','اختار «السماح طول الوقت (Allow all the time)» وخلّي «الموقع الدقيق» شغّال'])+'<button class="sb" data-a="set">افتح إعدادات التطبيق</button></div>'+
+    '<div class="stp"><b>2) البطارية «بدون قيود»'+(NAME[BR]?' — موبايل '+NAME[BR]:'')+'</b><div id="bst">...</div><button class="sb" data-a="batt">اسمح الآن (بدون قيود)</button><button class="sb g" data-a="auto">التشغيل التلقائي</button><p class="sp" style="margin-top:8px">لو الزراير ماشتغلوش على موبايلك، اعملها يدوي:</p>'+li(STEPS[BR])+'<button class="sb g" data-a="set">افتح إعدادات التطبيق</button></div>'+
+    '<div class="stp"><b>3) الإشعارات والصوت</b><div class="sp" id="nst">...</div>'+li(['اتأكد إن الموبايل مش على صامت ولا «عدم الإزعاج»','إعدادات التطبيق ▸ الإشعارات: سيب كل الأقسام شغّالة وبصوت','دوس «ابعتلي إشعار تجريبي» وقفل الشاشة — لازم يوصلك بصوت خلال ثواني'])+
+      '<button class="sb" data-a="perm">فعّل الإشعارات</button><button class="sb g" data-a="snd">جرّب الصوت</button><button class="sb g" data-a="test">ابعتلي إشعار تجريبي</button><button class="sb g" data-a="diag">🔍 تشخيص الإشعارات</button><button class="sb g" data-a="reload">🔁 إعادة تحميل كاملة</button><div class="sp" id="tst"></div><div class="sp" id="dg"></div></div>'+
+    '<div style="display:flex;gap:8px;margin-top:6px"><button class="sb" data-a="done" style="flex:1;margin:0">تمام، خلصت</button><button class="sb g" data-a="later" style="margin:0">بعدين</button></div>';
+    nStatus();bStatus();
+  }
+  async function bStatus(){const el=$('bst');if(!el)return;
+    if(!RB){el.textContent='؟ الميزة دي محتاجة تحديث التطبيق — اتبع الخطوات اليدوية تحت';return}
+    try{const r=await RB.isIgnoring();el.textContent=r.ignoring?'✅ التطبيق مسموح له يشتغل في الخلفية بدون قيود':'⛔ لسه مقيّد من البطارية — دوس «اسمح الآن»';el.style.color=r.ignoring?'#15803d':'#c1121f'}
+    catch(e){el.textContent='؟ الميزة دي محتاجة تحديث التطبيق — اتبع الخطوات اليدوية تحت'}}
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.classList.contains('open'))bStatus()});
+  async function nStatus(){
+    const el=$('nst');if(!el)return;const O=window.plugins&&window.plugins.OneSignal;let g=null,o=null;
+    try{g=await O.Notifications.getPermissionAsync()}catch(x){}
+    try{o=await O.User.pushSubscription.getOptedInAsync()}catch(x){}
+    el.textContent=g===true&&o!==false?'✅ إذن الإشعارات مفعّل':g===false?'⛔ إذن الإشعارات مقفول — فعّله من إعدادات التطبيق ▸ الإشعارات':'حالة الإذن مش واضحة — دوس «فعّل الإشعارات»';
+  }
+  S.addEventListener('click',async e=>{
+    const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;
+    if(a==='set'){try{BG.openSettings()}catch(x){}}
+    else if(a==='perm'){try{await window.plugins.OneSignal.Notifications.requestPermission(true)}catch(x){}nStatus()}
+    else if(a==='snd'){alarm()}
+    else if(a==='test'){
+      const t=$('tst');t.textContent='⏳ بنبعت...';
+      try{const r=await fetch(API,{method:'POST',body:JSON.stringify({action:'drvTestPush',d:D,t:T})}),j=await r.json();
+        t.textContent=j&&j.ok?'اتبعت — قفل الشاشة وانتظر ثواني، لازم يوصلك إشعار بصوت.'+(j.chan?'':' (ملحوظة: قناة الصوت لسه مش متظبطة عند المطعم)'):j&&j.error==='no_device'?'الموبايل ده مش مسجّل للإشعارات — دوس «فعّل الإشعارات» وجرّب تاني.':j&&j.error==='busy'?'استنى شوية وجرّب تاني.':j&&j.error==='push_failed'?'الإرسال فشل — بلّغ المطعم.':'الاختبار ده لسه مش مفعّل عند المطعم — اطلب منهم يفعّلوه.';if(j&&!j.ok&&j.raw)t.textContent+='\n['+j.rc+'] '+j.raw}
+      catch(x){t.textContent='مفيش اتصال — جرّب تاني.'}
+    }
+    else if(a==='batt'){try{if(!RB)throw 0;await RB.request()}catch(x){try{BG.openSettings()}catch(y){}}setTimeout(bStatus,1500)}
+    else if(a==='auto'){try{if(!RB)throw 0;await RB.openAutostart()}catch(x){try{BG.openSettings()}catch(y){}}}
+    else if(a==='diag'){const g=$('dg');g.textContent='⏳...';let r={};try{r=await window.rrSubInfo()}catch(x){}
+      const v=x=>x===true?'✅':x===false?'⛔':'؟',sh=x=>x?String(x).slice(0,8)+'…':'❌ مفيش',ex='drv_'+T;
+      g.textContent='الإذن: '+v(r.perm)+'\nمفعّل للاشتراك: '+v(r.opt)+'\nSubscription ID: '+sh(r.id)+'\nFCM Token: '+(r.tok?'✅ ('+String(r.tok).length+')':'❌ مفيش')+'\nExternal ID: '+(r.ext?(r.ext===ex?'✅ مطابق':'⚠️ مختلف'):'❌ مفيش')+'\nApp ID: '+String(window.RR_APPID||'').slice(0,8)+'…\n\n'+
+       (!r.tok?'👈 الموبايل مش قادر يسجّل عند Google (FCM): اتأكد من النت وخدمات Google Play، وإن بيانات Firebase (Service Account) متسجّلة وسليمة في OneSignal ▸ Settings ▸ Push & In-App ▸ Platforms ▸ Google Android.':!r.id?'👈 الـ Token موجود بس OneSignal ماسجّلش الجهاز: اتأكد إن الـ App ID صح وجرّب «إعادة تحميل كاملة».':r.ext!==ex?'👈 الجهاز متسجّل بس مش مربوط بحساب الطيار — جرّب «إعادة تحميل كاملة».':'✅ التسجيل سليم — لو الإشعار لسه مش بيوصل راجع القناة والصوت في OneSignal.');}
+    else if(a==='reload'){const was=TS.on;if(was){trkStop();try{await nq}catch(x){}try{localStorage.setItem('rr_share','1')}catch(x){}}location.reload()}
+    else if(a==='done'){try{localStorage.setItem('rr_setup','1')}catch(x){}close()}
+    else if(a==='later')close();
+  });
+  // زرار دايم + يفتح لوحده أول مرة الطيار يدوس «ابدأ الشغل»
+  const sb=document.createElement('button');sb.type='button';sb.className='pwab';sb.textContent='⚙️ جهّز الموبايل للشغل (موقع / بطارية / إشعارات)';sb.onclick=open;
+  document.querySelector('main').appendChild(sb);
+  $('trkB').addEventListener('click',()=>setTimeout(()=>{let d=false;try{d=localStorage.getItem('rr_setup')==='1'}catch(x){}if(TS.on&&!d)open()},500));
+  // تحذير لو الموقع وقف في الخلفية (غالباً قيود البطارية)
+  const st=document.createElement('div');st.id='stall';st.className='owe hide';$('list').before(st);
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden)return;
+    const gap=TS.on&&TS.sent?Date.now()-TS.sent:0;
+    if(gap>300000){st.innerHTML='موقعك ماوصلش للإدارة من '+Math.round(gap/60000)+' د — غالباً الموبايل وقّف التطبيق في الخلفية.<br><button class="sb" id="stFix">اظبط البطارية</button>';st.classList.remove('hide');$('stFix').onclick=open}
+    else st.classList.add('hide');
+  });
+})();
+</script>
+
+<div id="isM" class="ovl"><div class="sh"><h2 id="isT"></h2><p class="sp">اختار المشكلة وهتوصل للإدارة فورًا (إشعار + تنبيه على الداشبورد).</p><div id="isB"></div><textarea id="isN" class="hide" maxlength="150" placeholder="اكتب المشكلة باختصار"></textarea><div id="isS" class="sp"></div><button type="button" class="sb g" id="isX">إلغاء</button></div></div>
+<div id="lgM" class="ovl"><div class="sh"><h2>📋 سجل النهاردة</h2><div id="lgH" class="sp"></div><div id="lgL"></div><button type="button" class="sb g" id="lgX" style="margin-top:10px">إغلاق</button></div></div>
+<script>
+/* ═══ تحديث / بلاغات الطيار / سجل النهاردة / تنبيه الإلغاء ═══ */
+(function(){
+  const tools=document.createElement('div');tools.className='tls';tools.innerHTML='<button type="button" id="rfB">🔄 تحديث</button><button type="button" id="lgB">📋 سجل النهاردة</button>';
+  const cn=document.createElement('div');cn.id='cnl';cn.className='hide';$('list').before(tools);$('list').before(cn);
+  $('rfB').onclick=async()=>{const b=$('rfB');b.disabled=true;b.textContent='⏳ بنحدّث...';
+    try{await load();try{trkSend(true)}catch(e){}try{nSync()}catch(e){}try{const O=window.plugins&&window.plugins.OneSignal;if(O&&T)O.login('drv_'+T)}catch(e){}}catch(e){}
+    b.disabled=false;b.textContent='✅ اتحدّث';setTimeout(()=>{b.textContent='🔄 تحديث'},1500)};
+  // الطلب اتلغى من الداشبورد: بانر أحمر بالسبب لحد ما الطيار يدوس «تمام»
+  const AK='rr_cx',acked=()=>{try{return JSON.parse(localStorage.getItem(AK)||'[]')}catch(e){return[]}},seen=new Set();
+  window.cnlPaint=function(j){const a=acked(),l=(j.cnl||[]).filter(o=>!a.includes(o.id+'@'+o.t));
+    cn.innerHTML=l.map(o=>'<div class="cnx"><b>❌ الطلب #'+esc(o.id)+' ('+esc(o.name)+') اتلغى</b><div>السبب: '+(o.reason?esc(o.reason):'مفيش سبب مسجّل')+'</div><div class="sm">متكملش توصيله — '+ago(o.t)+'</div><button type="button" class="sb" data-k="'+esc(o.id+'@'+o.t)+'">تمام، اطّلعت</button></div>').join('');
+    cn.classList.toggle('hide',!l.length);
+    l.forEach(o=>{const k=o.id+'@'+o.t;if(!seen.has(k)){seen.add(k);try{navigator.vibrate&&navigator.vibrate([400,150,400])}catch(e){}}})};
+  cn.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=acked();a.push(b.dataset.k);try{localStorage.setItem(AK,JSON.stringify(a.slice(-100)))}catch(x){}b.closest('.cnx').remove();if(!cn.children.length)cn.classList.add('hide')});
+  // بلاغ عن مشكلة في طلب
+  const R=[['noanswer','📵 العميل مش بيرد'],['wrongaddr','📍 العنوان مختلف / مش لاقيه'],['late','⏰ العميل اتأخر في الاستلام'],['other','✍️ سبب تاني']];
+  window.issRow=function(o){const x=ISS[o.id];return '<div class="issr">'+(x?'<div class="isd">📨 بلّغت الإدارة: '+esc(x.r)+(x.n?' — '+esc(x.n):'')+' ('+ago(x.t)+')</div>':'')+'<button type="button" class="iss" data-id="'+esc(o.id)+'">⚠️ بلّغ الإدارة عن مشكلة</button></div>'};
+  const M=$('isM');let cur='',sending=false;
+  $('list').addEventListener('click',e=>{const b=e.target.closest('.iss');if(!b)return;cur=b.dataset.id;$('isT').textContent='⚠️ مشكلة في الطلب #'+cur;$('isS').textContent='';$('isN').value='';$('isN').classList.add('hide');
+    $('isB').innerHTML=R.map(r=>'<button type="button" class="sb opt" data-r="'+r[0]+'">'+r[1]+'</button>').join('');M.classList.add('open')});
+  $('isX').onclick=()=>M.classList.remove('open');
+  async function send(r){if(sending)return;const n=$('isN').value.trim();if(r==='other'&&!n){$('isS').textContent='اكتب المشكلة الأول';return}
+    sending=true;$('isS').textContent='⏳ بنبعت...';
+    try{const rs=await fetch(API,{method:'POST',body:JSON.stringify({action:'drvIssue',d:D,t:T,id:cur,reason:r,note:n})}),j=await rs.json();
+      if(j&&j.ok){$('isS').textContent='✅ اتبلّغت الإدارة';setTimeout(()=>{M.classList.remove('open');load()},900)}
+      else $('isS').textContent=j&&j.error==='busy'?'بلّغت كذا مرة — استنى شوية':j&&j.error==='forbidden'?'الطلب مش على حسابك أو اتقفل':'⚠️ مقدرناش نبعت — جرّب تاني'}
+    catch(x){$('isS').textContent='⚠️ مفيش نت — جرّب تاني'}
+    sending=false}
+  $('isB').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;const r=b.dataset.r;
+    if(r==='other'&&$('isN').classList.contains('hide')){$('isN').classList.remove('hide');$('isN').focus();b.textContent='📨 إرسال';return}send(r)});
+  // سجل النهاردة: تسليم + إلغاء (بالسبب) + بلاغاتي
+  $('lgB').onclick=()=>{const j=LASTJ||{},dn=j.done||[],cx=j.cnl||[],is=j.iss||[],hm=t=>new Date(t).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'});
+    const rows=[].concat(dn.map(o=>({t:o.t,h:'✅ #'+esc(o.id)+' · '+esc(o.name),s:o.payment==='cash'?o.total+' ج كاش':'مدفوع'})),
+      cx.map(o=>({t:o.t,h:'❌ #'+esc(o.id)+' · '+esc(o.name)+' — اتلغى',s:'السبب: '+(o.reason?esc(o.reason):'مفيش سبب مسجّل')})),
+      is.map(x=>({t:x.t,h:'⚠️ #'+esc(x.id)+' — بلّغت',s:esc(x.r)+(x.n?' — '+esc(x.n):'')+(x.st==='pending'?' · لسه مستني الإدارة':' · الإدارة اطّلعت')}))).sort((a,b)=>b.t-a.t);
+    $('lgH').textContent='✅ اتسلّم '+dn.length+' · ❌ اتلغى '+cx.length+' · ⚠️ بلاغات '+is.length;
+    $('lgL').innerHTML=rows.length?rows.map(r=>'<div class="lgr"><div>'+r.h+'<small>'+r.s+'</small></div><span>'+hm(r.t)+'</span></div>').join(''):'<div class="sp">لسه مفيش حاجة النهاردة.</div>';
+    $('lgM').classList.add('open')};
+  $('lgX').onclick=()=>$('lgM').classList.remove('open');
+})();
+</script>
+
+<script>
+/* ═══ تأكيد استلام الطلب (الطيار بيدوس «استلمت» → بيظهر على الداشبورد والمراقبة) ═══ */
+(function(){
+  const fmt=t=>new Date(t).toLocaleTimeString('ar-EG-u-nu-latn',{hour:'numeric',minute:'2-digit'});
+  window.ackRow=function(o){return o.ack?'<div class="acked">تم تأكيد الاستلام '+fmt(o.ack)+'</div>':'<button type="button" class="ack" data-id="'+esc(o.id)+'">استلمت الطلب</button>'};
+  let busyA=false;
+  $('list').addEventListener('click',async e=>{const b=e.target.closest('.ack');if(!b||busyA)return;busyA=true;b.disabled=true;b.textContent='جاري التأكيد...';
+    try{const r=await fetch(API,{method:'POST',body:JSON.stringify({action:'drvAck',d:D,t:T,id:b.dataset.id})}),j=await r.json();
+      if(j&&j.ok){try{navigator.vibrate&&navigator.vibrate(60)}catch(x){}await load()}
+      else{b.disabled=false;b.textContent=j&&j.error==='forbidden'?'الطلب مش على حسابك':'مقدرناش نبعت — دوس تاني'}}
+    catch(x){b.disabled=false;b.textContent='مفيش نت — دوس تاني'}
+    busyA=false});
+  // لو فيه طلب مأكدتوش والشاشة مفتوحة: اهتزاز كل 20 ثانية
+  setInterval(()=>{try{if(!document.hidden&&LASTJ&&(LASTJ.orders||[]).some(o=>!o.ack))navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}},20000);
+  // بانر: التطبيق لسه مقيّد من البطارية (لو البلجن متركّب)
+  setTimeout(async()=>{try{if(!NATIVE||!TS.on)return;const RB=Capacitor.registerPlugin('RRBattery'),r=await RB.isIgnoring(),st=$('stall');
+    if(!r.ignoring&&st){st.innerHTML='التطبيق لسه مقيّد من البطارية — ممكن الموبايل يوقّف التتبع والإشعارات.<br><button class="sb" id="stFix2">اسمح بدون قيود</button>';st.classList.remove('hide');$('stFix2').onclick=()=>{RB.request().catch(()=>{})}}}catch(e){}},6000);
 })();
 </script>
 </body>

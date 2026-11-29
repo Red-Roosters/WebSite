@@ -1,0 +1,2 @@
+<!-- ضيف السطر ده في android/app/src/main/AndroidManifest.xml مع باقي <uses-permission> (برّه <application>) -->
+<uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
