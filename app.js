@@ -890,14 +890,49 @@ imChips.previousElementSibling.style.display = noChips ? 'none' : '';
         return ['💵 الدفع: كاش عند الاستلام'];
     }
     let RR_LOC = null;
-    (function () { const b = $('locBtn'), m = $('locMsg');
+    const rrLoc = (function () {   /* موقع التوصيل إجباري للدليفري: GPS أو دبوس على الخريطة */
+        const b = $('locBtn'), mb = $('locMapBtn'), m = $('locMsg'), box = $('locMap');
+        let map = null, mk = null; const DEF = [29.9944, 31.1473];
+        function say(t, c) { m.style.color = c || '#555'; m.textContent = t; }
+        function set(lat, lon, src, acc) {
+            RR_LOC = { lat: +(+lat).toFixed(6), lon: +(+lon).toFixed(6) };
+            const f = $('locField'); if (f) f.classList.remove('err');
+            say('✅ تم تحديد موقع التوصيل' + (src === 'gps' && acc ? ' (دقة حوالي ' + Math.round(acc) + ' متر)' : '') + ' — تقدر تحرّك الدبوس لو محتاج تظبطه', '#0a7a3c');
+        }
+        function leaf(cb) {
+            if (window.L && L.map) return cb();
+            if (leaf.q) { leaf.q.push(cb); return; }
+            leaf.q = [cb];
+            const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css'; document.head.appendChild(l);
+            const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js';
+            s.onload = () => { const q = leaf.q; leaf.q = null; q.forEach(f => f()); };
+            s.onerror = () => { leaf.q = null; say('⚠️ الخريطة ماتحمّلتش — اتأكد من النت أو جرّب «استخدم موقعي الحالي»', '#b00020'); };
+            document.head.appendChild(s);
+        }
+        function openMap(center) {
+            box.style.display = 'block';
+            leaf(() => {
+                const c = center || (RR_LOC ? [RR_LOC.lat, RR_LOC.lon] : DEF), z = (center || RR_LOC) ? 17 : 13;
+                if (!map) {
+                    map = L.map(box).setView(c, z);
+                    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(map);
+                    mk = L.marker(c, { draggable: true }).addTo(map);
+                    mk.on('dragend', () => { const p = mk.getLatLng(); set(p.lat, p.lng, 'map'); });
+                    map.on('click', e => { mk.setLatLng(e.latlng); set(e.latlng.lat, e.latlng.lng, 'map'); });
+                } else { map.setView(c, z); mk.setLatLng(c); }
+                setTimeout(() => map.invalidateSize(), 80);
+                if (!RR_LOC) say('👆 دوس على الخريطة أو حرّك الدبوس لمكان بيتك', '#8a5a00');
+            });
+        }
         b.addEventListener('click', () => {
-            if (RR_LOC) { RR_LOC = null; b.textContent = '📍 استخدم موقعي الحالي'; m.textContent = ''; return; }
-            if (!navigator.geolocation) { m.textContent = 'المتصفح مش بيدعم تحديد الموقع'; return; }
-            b.disabled = true; m.textContent = '⏳ بنحدد موقعك...';
-            navigator.geolocation.getCurrentPosition(p => { b.disabled = false; RR_LOC = { lat: p.coords.latitude, lon: p.coords.longitude }; b.textContent = '✖ إزالة الموقع'; m.textContent = '✅ تم تحديد موقعك (دقة حوالي ' + Math.round(p.coords.accuracy) + ' متر)'; },
-                () => { b.disabled = false; m.textContent = '⚠️ مقدرناش نحدد موقعك — اسمح للمتصفح بالموقع أو كمّل بالعنوان بس'; }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
-        }); })();
+            if (!navigator.geolocation) { say('المتصفح مش بيدعم تحديد الموقع — اختار مكانك من الخريطة', '#b00020'); openMap(); return; }
+            b.disabled = true; say('⏳ بنحدد موقعك...');
+            navigator.geolocation.getCurrentPosition(p => { b.disabled = false; set(p.coords.latitude, p.coords.longitude, 'gps', p.coords.accuracy); openMap([p.coords.latitude, p.coords.longitude]); },
+                () => { b.disabled = false; say('⚠️ مقدرناش نحدد موقعك تلقائي — اختار مكانك على الخريطة', '#b00020'); openMap(); }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
+        });
+        mb.addEventListener('click', () => openMap());
+        return { reset() { RR_LOC = null; m.textContent = ''; box.style.display = 'none'; b.disabled = false; } };
+    })();
     function applyPayCfg() {
         const p = (window.RR_CFG && RR_CFG.pay) || null; if (!p) return;
         const msg = p.msg || 'غير متاحة حاليًا';
@@ -1001,6 +1036,8 @@ imChips.previousElementSibling.style.display = noChips ? 'none' : '';
         if (!aok) { ok = false; first = first || areaQ; }
         if (!pk() && SC.mode === 'later' && !$('f_sched').value) { ok = false; toast('اختار ميعاد التوصيل'); }
         if (ok && !pickCheck()) { ok = false; first = first || $('ptText'); }
+        const lok = pk() || !!RR_LOC, lf = $('locField'); if (lf) lf.classList.toggle('err', !lok);
+        if (!lok) { ok = false; first = first || $('locBtn'); toast('📍 حدّد موقع التوصيل الأول — بـ «استخدم موقعي» أو من الخريطة', 5000); }
         if (first) first.focus();
         return ok;
     }
@@ -1258,6 +1295,7 @@ imChips.previousElementSibling.style.display = noChips ? 'none' : '';
         if (res === 'bad_sched') { pendingId = null; loadServerConfig().catch(() => {}); schedFill(); toast('⏰ الميعاد اللي اخترته مبقاش متاح — اختار ميعاد تاني', 7000); return; }
         if (res === 'pay_off') { pendingId = null; loadServerConfig().catch(() => {}); toast('⚠️ طريقة الدفع دي مش متاحة دلوقتي — اختار طريقة تانية', 7000); return; }
         if (res === 'unverified') { pendingId = null; loadServerConfig().catch(() => {}); if (await rrVerifyGate(num('f_phone'), true)) toast('✅ تم التحقق — اضغط تأكيد الطلب تاني', 6000); return; }
+        if (res === 'noloc') { pendingId = null; toast('📍 لازم تحدد موقع التوصيل على الخريطة الأول', 7000); const lf2 = $('locField'); if (lf2) { lf2.classList.add('err'); try { lf2.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {} } return; }
         if (res === 'blocked') { pendingId = null; toast('⚠️ تعذّر تنفيذ الطلب حاليًا. كلّمنا على 0237721525 وهنساعدك.', 9000); return; }
         if (/^coupon_(invalid|expired|limit|not_new)$/.test(res)) { pendingId = null; const bad = coupon && coupon.code; coupon = null; $('couponInput').value = ''; setCouponMsg(CP_ERR[res] || '', false); render(); renderSummary(); toast((CP_ERR[res] || '') + (bad ? ' (' + bad + ') — اتشال من طلبك، راجع الإجمالي وأكّد تاني' : ''), 7500); return; }
         if (res === 'busy') { toast('⏳ طلبات كتيرة في وقت قصير. جرّب بعد دقيقة.', 6000); return; }
@@ -1276,7 +1314,7 @@ imChips.previousElementSibling.style.display = noChips ? 'none' : '';
         const pay = $('f_pay').value;
         LS.set('rr_last_order', { id: orderId, t: Date.now(), items: cart.map(i => ({ n: i.name, q: i.qty, p: i.price, o: i.opts || [], t: i.note || '' })) });
         document.dispatchEvent(new Event('rr:ordered'));
-        $('f_payref').value = ''; if (RR_LOC) $('locBtn').click();
+        $('f_payref').value = ''; rrLoc.reset();
         cart = []; coupon = null; $('couponInput').value = ''; setCouponMsg('', true);
         LS.set('rr_cart', cart); render(); closeAll(); anim.reset(); try { schedMode('now'); } catch (e) {}
         toast(schedT && pay === 'cash' ? '✅ اتحجز طلبك رقم ' + orderId + ' — التوصيل ' + schedTxt + ' 🐓' : pay === 'cash' ? '✅ وصلنا طلبك رقم ' + orderId + ' — هنكلمك نأكده 🐓'
@@ -2231,7 +2269,7 @@ try {
     if(!o.did&&window.rrDid) o.did=window.rrDid();
     if(o.coupon==='FRIEND'&&!o.ref){ try{ o.ref=localStorage.getItem('rr_ref')||''; }catch(e){} }   // كود دعوة الصاحب
     function attempt(n){ return post1(o,18000).then(function(j){
-        if(j&&j.ok) return 'ok'; if(j&&j.error==='coupon_used') return 'coupon_used'; if(j&&j.error==='closed') return 'closed'; if(j&&j.error==='pay_off') return 'pay_off'; if(j&&/^coupon_(invalid|expired|limit|not_new)$/.test(j.error)) return j.error; if(j&&j.error==='blocked') return 'blocked'; if(j&&j.error==='unverified') return 'unverified'; if(j&&j.error==='bad_sched') return 'bad_sched'; if(j&&j.error==='bad_pick') return 'bad_pick'; if(j&&j.error==='busy') return 'busy'; if(j&&j.error==='bad_total') return 'bad_total'; if(j&&(j.error==='bad_price'||j.error==='bad_item')) return 'bad_price'; if(j&&/^(delivery_paused|area_closed|bad_area)$/.test(j.error)) return j.error; if(j&&j.error==='soldout'){ window.rrSoNames=j.items||[]; return 'soldout'; }
+        if(j&&j.ok) return 'ok'; if(j&&j.error==='coupon_used') return 'coupon_used'; if(j&&j.error==='closed') return 'closed'; if(j&&j.error==='pay_off') return 'pay_off'; if(j&&/^coupon_(invalid|expired|limit|not_new)$/.test(j.error)) return j.error; if(j&&j.error==='blocked') return 'blocked'; if(j&&j.error==='noloc') return 'noloc'; if(j&&j.error==='unverified') return 'unverified'; if(j&&j.error==='bad_sched') return 'bad_sched'; if(j&&j.error==='bad_pick') return 'bad_pick'; if(j&&j.error==='busy') return 'busy'; if(j&&j.error==='bad_total') return 'bad_total'; if(j&&(j.error==='bad_price'||j.error==='bad_item')) return 'bad_price'; if(j&&/^(delivery_paused|area_closed|bad_area)$/.test(j.error)) return j.error; if(j&&j.error==='soldout'){ window.rrSoNames=j.items||[]; return 'soldout'; }
         return n<2?attempt(n+1):'fail';
       },function(){ return n<2?attempt(n+1):'fail'; }); }
     return attempt(1).then(function(r){

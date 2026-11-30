@@ -1014,7 +1014,14 @@
             <div class="field"><label>الدور <i>*</i></label><input id="f_floor"><div class="msg">اكتب رقم الدور</div></div>
             <div class="field"><label>الشقة <i>*</i></label><input id="f_apt"><div class="msg">اكتب رقم الشقة</div></div>
             <div class="field full"><label>علامة مميزة <i>*</i></label><input id="f_landmark" placeholder="مثال: أمام مستشفى ... / جنب صيدلية ..."><div class="msg">اكتب علامة مميزة تسهّل الوصول</div></div>
-            <div class="field full"><label>📍 موقعك على الخريطة <small>(اختياري — بيسرّع وصول الطيار)</small></label><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button type="button" id="locBtn" style="border:1px solid #9E1B1B;background:#fff;color:#9E1B1B;border-radius:999px;padding:9px 16px;font:800 .9rem Cairo,sans-serif;cursor:pointer">📍 استخدم موقعي الحالي</button><span id="locMsg" style="font-size:.82rem;font-weight:700"></span></div></div>
+            <div class="field full" id="locField"><label>📍 موقع التوصيل على الخريطة <i>*</i> <small>(لازم — عشان الطيار يوصلك بسرعة)</small></label>
+                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                    <button type="button" id="locBtn" style="flex:1;min-width:150px;padding:11px 14px;border-radius:30px;border:1.5px solid #9E1B1B;background:#fff;color:#9E1B1B;font:inherit;font-weight:800;cursor:pointer">📍 استخدم موقعي الحالي</button>
+                    <button type="button" id="locMapBtn" style="flex:1;min-width:150px;padding:11px 14px;border-radius:30px;border:1.5px solid #d9d2c8;background:#fff;color:#333;font:inherit;font-weight:800;cursor:pointer">🗺️ اختار من الخريطة</button>
+                </div>
+                <span id="locMsg" style="display:block;margin-top:7px;font-size:.84rem;font-weight:700"></span>
+                <div id="locMap" style="display:none;height:260px;border-radius:14px;margin-top:8px;border:1px solid #e5e0d8;z-index:0"></div>
+                <div class="msg">لازم تحدد موقع التوصيل — دوس «استخدم موقعي الحالي» أو اختار مكانك على الخريطة</div></div>
             <div class="field full"><label>ملاحظات على الطلب</label><textarea id="f_notes" rows="2" placeholder="مثال: ناشفيل حار، من غير صوص..."></textarea></div>
         </div>
 
@@ -1153,7 +1160,7 @@
 
 <div id="rrRf" role="region" aria-label="دعوة صاحب"><div><span id="rrRfT">🎁 صاحبك بعتلك خصم على أول طلب</span><small id="rrRfS"></small></div><div class="a"><button type="button" class="go" id="rrRfGo">فعّل الخصم</button><button type="button" class="x" id="rrRfX" aria-label="إخفاء">✕</button></div></div>
 
-<script src="app.js?v=6cc79fac"></script>
+<script src="app.js?v=loc1"></script>
 <script type="module" src="/onesignal.js"></script>
 </body>
 </html>
