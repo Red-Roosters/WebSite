@@ -309,7 +309,7 @@ main.wide{max-width:none}
     <button class="ib hide" id="vSet">⚙️ الإعدادات</button>
     <button class="ib hide" id="vStaff">👥 الموظفين</button>
     <div class="live" id="live"><i></i><span id="liveT">متصل</span></div>
-    <button class="ib" id="siteBtn" type="button" title="قفل/فتح الموقع للطلبات">🟢 الموقع: شغّال</button>
+    <button class="ib" id="siteBtn" type="button" title="قفل/فتح الموقع للطلبات" aria-live="polite"><i class="sdot"></i><span id="siteTxt">الموقع: شغّال</span></button>
     <button class="ib" id="hlBtn" type="button" title="حالة النظام">🩺 ...</button>
     <button class="ib hide" id="pwaBtn" type="button">📲 ثبّت التطبيق</button>
     <button class="ib" id="pushB" type="button">🔔 إشعارات: ...</button>
@@ -716,7 +716,7 @@ function siteUpdate(s){
 }
 function siteRender(){
   const s = siteSt, off = siteIsOff(s), b = $('siteBtn'), bar = $('siteBar');
-  b.classList.toggle('site-off', off); b.textContent = off ? '⛔ الموقع: مقفول' : '🟢 الموقع: شغّال';
+  b.classList.toggle('site-off', off); $('siteTxt').textContent = off ? 'الموقع: مقفول' : 'الموقع: شغّال';
   bar.classList.toggle('hide', !off);
   if (!off) return;
   const w = SITE_WHY[s.why] || SITE_WHY.other;
@@ -3845,5 +3845,32 @@ html[data-theme="dark"] #rrTip{background:#000;color:#F0CF6B;border:1px solid rg
   place();
 })();
 </script>
+
+<style id="rr-site-btn">
+/* ═════ زرار حالة الموقع ═════
+   عدّل الألوان من المتغيّرات اللي تحت (أول قاعدة): --on لون «شغّال» · --off لون «مقفول» · --bg/--bd/--tx خلفية وحدود ونص الزرار */
+#app .bar #siteBtn{
+  --on:#3ddc84;--off:#ff5252;
+  --bg:rgba(255,255,255,.09);--bg-h:rgba(255,255,255,.17);--bd:rgba(159,227,200,.38);--bd-h:rgba(159,227,200,.75);--tx:#e9f6ef;
+  display:inline-flex!important;align-items:center;gap:10px;margin-top:14px!important;padding:8px 18px 8px 14px!important;
+  border-radius:999px!important;font:800 .86rem/1.2 'Cairo',sans-serif!important;cursor:pointer;
+  background:var(--bg)!important;color:var(--tx)!important;border:1px solid var(--bd)!important;
+  box-shadow:0 10px 22px -14px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.1)!important;
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  transition:transform .15s,background .2s,border-color .2s,box-shadow .2s,color .2s}
+#app .bar #siteBtn:hover{background:var(--bg-h)!important;border-color:var(--bd-h)!important;transform:translateY(-1px)}
+#app .bar #siteBtn:active{transform:scale(.97)}
+#siteBtn .sdot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--on);animation:sdotP 2.2s ease-in-out infinite}
+@keyframes sdotP{0%,100%{box-shadow:0 0 0 3px color-mix(in srgb,var(--on) 24%,transparent),0 0 9px var(--on)}50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--on) 5%,transparent),0 0 15px var(--on)}}
+/* مقفول: أحمر هادي */
+#app .bar #siteBtn.site-off{--bg:rgba(224,60,60,.17);--bg-h:rgba(224,60,60,.28);--bd:rgba(255,120,120,.55);--bd-h:rgba(255,140,140,.9);--tx:#ffc3c3}
+#siteBtn.site-off .sdot{background:var(--off);animation:none;box-shadow:0 0 0 3px rgba(255,82,82,.26),0 0 9px rgba(255,82,82,.75)}
+/* الدارك / الذهبي */
+html[data-theme="dark"] #app .bar #siteBtn{--bg:rgba(212,175,55,.10);--bg-h:rgba(212,175,55,.22);--bd:rgba(212,175,55,.45);--bd-h:#D4AF37;--tx:#F5EBCB}
+html[data-theme="dark"] #app .bar #siteBtn:hover{color:#FBEDB5!important}
+html[data-theme="dark"] #app .bar #siteBtn.site-off{--bg:rgba(224,60,60,.18);--bg-h:rgba(224,60,60,.3);--bd:rgba(255,120,120,.55);--bd-h:rgba(255,140,140,.9);--tx:#ffc3c3}
+html[data-theme="dark"] #app .bar #siteBtn.site-off:hover{color:#ffd9d9!important}
+@media(prefers-reduced-motion:reduce){#siteBtn .sdot{animation:none}}
+</style>
 </body>
 </html>
