@@ -266,6 +266,14 @@ main.wide{max-width:none}
 .sp-ok{color:var(--green)}.sp-bad{color:#c01048}.sp-warn{color:#8a6100}
 #alChip.al-hi{animation:alPulse 1.4s ease-in-out infinite}@keyframes alPulse{50%{box-shadow:0 0 0 6px rgba(217,43,43,.28)}}
 @media(prefers-reduced-motion:reduce){#alChip.al-hi{animation:none}}
+#siteBar{background:#7a0f0f;color:#fff;padding:10px 14px;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;font-weight:800;font-size:.9rem;text-align:center}
+#siteBar button{border:0;border-radius:10px;padding:6px 14px;font-weight:900;background:#fff;color:#7a0f0f;cursor:pointer}
+.ib.site-off{background:#fff;color:#9E1B1B;border-color:#fff}
+#siteM h3{margin:12px 0 0;font-size:.9rem}
+#siteM .chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+#siteM .chips button{border:2px solid var(--line);background:none;border-radius:12px;padding:8px 12px;font:800 .85rem "Cairo",sans-serif;cursor:pointer;color:inherit}
+#siteM .chips button.on{border-color:var(--red);background:rgba(217,43,43,.1);color:var(--red)}
+#siteM input[type=text],#siteM input[type=time]{width:100%;margin-top:8px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;font:600 .92rem "Cairo",sans-serif;background:transparent;color:inherit}
 </style>
 </head>
 <body>
@@ -301,6 +309,7 @@ main.wide{max-width:none}
     <button class="ib hide" id="vSet">⚙️ الإعدادات</button>
     <button class="ib hide" id="vStaff">👥 الموظفين</button>
     <div class="live" id="live"><i></i><span id="liveT">متصل</span></div>
+    <button class="ib" id="siteBtn" type="button" title="قفل/فتح الموقع للطلبات">🟢 الموقع: شغّال</button>
     <button class="ib" id="hlBtn" type="button" title="حالة النظام">🩺 ...</button>
     <button class="ib hide" id="pwaBtn" type="button">📲 ثبّت التطبيق</button>
     <button class="ib" id="pushB" type="button">🔔 إشعارات: ...</button>
@@ -310,7 +319,7 @@ main.wide{max-width:none}
     <button class="ib" id="rf">🔄 تحديث</button>
     <button class="ib" id="out">خروج</button>
   </div>
-  <div id="bars"><div id="alertBar" class="hide"></div><div id="chBar" class="hide"></div><div id="dvBar" class="hide"></div></div>
+  <div id="bars"><div id="siteBar" class="hide"></div><div id="alertBar" class="hide"></div><div id="chBar" class="hide"></div><div id="dvBar" class="hide"></div></div>
   <main id="mainEl">
     <div class="stats" id="stats"></div>
     <div class="tools"><div class="tabs" id="tabs"></div><input id="q" type="search" placeholder="ابحث بالاسم / الموبايل / رقم الطلب"></div>
@@ -547,6 +556,12 @@ main.wide{max-width:none}
   <div id="stlLog"></div>
   <div class="cxa"><button class="btn ghost" id="stlX" type="button">إغلاق</button></div>
 </div></div>
+<div id="siteM" class="cx hide" role="dialog" aria-modal="true" aria-label="قفل الموقع للطلبات"><div class="cxb"><h2>⛔ قفل الموقع للطلبات</h2><p>العملاء هيشوفوا رسالة بدل الطلب، والطلبات الشغّالة مش هتتأثر. تقدر تفتحه في أي وقت من نفس المكان.</p>
+<h3>السبب</h3><div class="chips" id="siteWhyBox"></div>
+<h3>رسالة للعميل</h3><input type="text" id="siteMsg" maxlength="120" placeholder="مثلاً: فيه صيانة بسيطة وراجعين قريب">
+<h3>مدة القفل</h3><div class="chips" id="siteDurBox"></div>
+<div id="siteAtRow" class="hide"><input type="time" id="siteAt"></div>
+<div class="cxa"><button class="btn ghost" id="siteX" type="button">إلغاء</button><button class="btn" id="siteGo" type="button" style="background:var(--red)">⛔ اقفل الموقع</button></div></div></div>
 <div id="alM" class="cx hide" role="dialog" aria-modal="true" aria-label="تنبيهات التشغيل"><div class="cxb" style="width:min(560px,100%)"><h2>🚨 تنبيهات التشغيل</h2><p>طلبات محتاجة تدخّل دلوقتي. التنبيه بيختفي لوحده أول ما الطلب يتأكد أو يتحرّك.</p><div id="alList"></div><div class="cxa"><button class="btn ghost" id="alX" type="button">إغلاق</button></div></div></div>
 <div id="vfM" class="cx hide" role="dialog" aria-modal="true" aria-label="تأكيد أرقام العملاء"><div class="cxb" style="width:min(520px,100%)"><h2>📵 أرقام مستنية تأكيد</h2><p>افتح واتساب المطعم وتأكد إن فيه رسالة من <b>نفس الرقم</b> فيها <b>نفس الكود</b>، وبعدين دوس ✅. لو الرقم أو الكود مش مطابق دوس ❌.</p><div id="vfList"></div><div class="cxa"><button class="btn ghost" id="vfX" type="button">إغلاق</button></div></div></div>
 <div id="toast"></div>
@@ -671,7 +686,7 @@ async function loadNow(){
     overlay(j.orders);
     setLive(true); role = j.role || 'staff'; perms = j.perms || []; myName = j.name || user; applyRole();
     const fresh = j.orders.filter(o => known && !known.has(o.id) && o.status === 'new');
-    known = new Set(j.orders.map(o => o.id)); orders = j.orders; flags = j.flags || {}; drivers = j.drivers || []; dseen = j.dseen || {}; dpos = j.dpos || {}; dasg = j.dasg || {}; dack = j.dack || {}; knownPh = new Set(j.known || []); chips(j); vfUpdate(j.vf); alUpdate(j.alerts);
+    known = new Set(j.orders.map(o => o.id)); orders = j.orders; flags = j.flags || {}; drivers = j.drivers || []; dseen = j.dseen || {}; dpos = j.dpos || {}; dasg = j.dasg || {}; dack = j.dack || {}; knownPh = new Set(j.known || []); chips(j); vfUpdate(j.vf); alUpdate(j.alerts); siteUpdate(j.site);
     if (Array.isArray(j.soldout) && !soBusy && Date.now() - soLast > 4000) { soList = j.soldout; mnRender(); }
     { const nw = Date.now(); chDone.forEach((t, k) => { if (nw - t > 90000) chDone.delete(k); }); }
     changes = (j.changes || []).filter(c => !chDone.has(c.cid));   // اللي لسه بنرد عليه ماينفعش يرجع من تحديث قديم
@@ -687,6 +702,66 @@ async function loadNow(){
   } catch (e) { setLive(false); }
 }
 function setLive(on){ liveOn = on; hlCompute(); $('live').classList.toggle('off', !on); $('liveT').textContent = on ? 'متصل' : 'مفيش اتصال.. بنحاول تاني'; }
+
+/* ═══ قفل / فتح الموقع للطلب (صيانة · كهرباء · سبب تقني) — متاح لأي موظف ═══ */
+let siteSt = {off:false}, siteKnown = null, siteCfg = {why:'maintenance', dur:'60', touched:false};
+const SITE_WHY = {maintenance:['🛠️','صيانة','الموقع في صيانة قصيرة — هنرجع نستقبل طلباتك قريبًا'], power:['⚡','انقطاع كهرباء','فيه انقطاع في الكهرباء — هنرجع نستقبل طلباتك أول ما ترجع'], tech:['🧩','مشكلة تقنية','عندنا مشكلة تقنية بنصلحها دلوقتي — هنرجع قريب'], other:['📝','سبب آخر','']};
+const siteIsOff = s => !!(s && s.off && (!s.until || s.until > Date.now()));
+function siteLeft(u){ const m = Math.max(0, Math.round((u - Date.now()) / 60000)); return m < 60 ? m + ' د' : Math.floor(m / 60) + ' س ' + (m % 60) + ' د'; }
+function siteUpdate(s){
+  s = s && typeof s === 'object' ? s : {off:false};
+  const off = siteIsOff(s);
+  if (siteKnown !== null && siteKnown !== off) toast(off ? '⛔ الموقع اتقفل للطلبات' + (s.name ? ' بواسطة ' + s.name : '') : '✅ الموقع اتفتح للطلبات');
+  siteKnown = off; siteSt = s; siteRender();
+}
+function siteRender(){
+  const s = siteSt, off = siteIsOff(s), b = $('siteBtn'), bar = $('siteBar');
+  b.classList.toggle('site-off', off); b.textContent = off ? '⛔ الموقع: مقفول' : '🟢 الموقع: شغّال';
+  bar.classList.toggle('hide', !off);
+  if (!off) return;
+  const w = SITE_WHY[s.why] || SITE_WHY.other;
+  bar.innerHTML = '<span>⛔ الموقع مقفول للطلبات — ' + w[0] + ' ' + esc(w[1]) + (s.msg ? ' · «' + esc(s.msg) + '»' : '') + (s.name ? ' · قفله ' + esc(s.name) : '') + (s.until ? ' · هيفتح لوحده الساعة ' + clock(s.until) + ' (بعد ' + siteLeft(s.until) + ')' : ' · لحد ما حد يفتحه') + '</span><button type="button" id="siteOpenB">✅ فتح الموقع</button>';
+}
+function siteDlgPaint(){
+  document.querySelectorAll('#siteWhyBox button').forEach(b => b.classList.toggle('on', b.dataset.w === siteCfg.why));
+  document.querySelectorAll('#siteDurBox button').forEach(b => b.classList.toggle('on', b.dataset.d === siteCfg.dur));
+  $('siteAtRow').classList.toggle('hide', siteCfg.dur !== 'at');
+}
+function siteDlg(){
+  siteCfg = {why:'maintenance', dur:'60', touched:false};
+  $('siteWhyBox').innerHTML = Object.keys(SITE_WHY).map(k => '<button type="button" data-w="' + k + '">' + SITE_WHY[k][0] + ' ' + SITE_WHY[k][1] + '</button>').join('');
+  $('siteDurBox').innerHTML = [['30','نص ساعة'], ['60','ساعة'], ['120','ساعتين'], ['at','وقت معين'], ['0','لحد إشعار آخر']].map(x => '<button type="button" data-d="' + x[0] + '">' + x[1] + '</button>').join('');
+  $('siteMsg').value = SITE_WHY.maintenance[2]; $('siteAt').value = ''; siteDlgPaint(); $('siteM').classList.remove('hide');
+}
+const SITE_ERR = {busy:'محاولات كتير — استنى شوية', bad_until:'الوقت غير صالح (من دقيقة لحد ٧ أيام)', noaccess:'الحساب ده مالوش صلاحية', bad_token:'الجلسة خلصت — سجّل دخول تاني'};
+async function siteClose(){
+  let until = 0;
+  if (siteCfg.dur === 'at') { const v = $('siteAt').value; if (!v) return toast('⚠️ اختار الوقت اللي هيفتح فيه الموقع'); const [h, m] = v.split(':').map(Number), d = new Date(); d.setHours(h, m, 0, 0); if (d.getTime() <= Date.now() + 60000) d.setDate(d.getDate() + 1); until = d.getTime(); }
+  else if (siteCfg.dur !== '0') until = Date.now() + (+siteCfg.dur) * 60000;
+  const btn = $('siteGo'); btn.disabled = true;
+  try {
+    const j = await post({action:'siteClose', user, why:siteCfg.why, msg:$('siteMsg').value.trim(), until});
+    if (j && j.ok) { $('siteM').classList.add('hide'); siteUpdate(j.site); toast('⛔ الموقع اتقفل للطلبات'); }
+    else toast('⚠️ ' + (SITE_ERR[j && j.error] || 'ماتنفّذش — حاول تاني'));
+  } catch (e) { toast('⚠️ مفيش اتصال — حاول تاني'); }
+  finally { btn.disabled = false; }
+}
+async function siteOpen(){
+  try {
+    const j = await post({action:'siteOpen', user});
+    if (j && j.ok) { siteUpdate(j.site); toast('✅ الموقع اتفتح للطلبات'); }
+    else toast('⚠️ ' + (SITE_ERR[j && j.error] || 'ماتنفّذش — حاول تاني'));
+  } catch (e) { toast('⚠️ مفيش اتصال — حاول تاني'); }
+}
+$('siteBtn').onclick = () => { if (siteIsOff(siteSt)) { if (confirm('فتح الموقع للطلبات دلوقتي؟')) siteOpen(); } else siteDlg(); };
+$('siteBar').addEventListener('click', e => { if (e.target.id === 'siteOpenB') siteOpen(); });
+$('siteWhyBox').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; siteCfg.why = b.dataset.w; if (!siteCfg.touched) $('siteMsg').value = SITE_WHY[siteCfg.why][2]; siteDlgPaint(); });
+$('siteDurBox').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; siteCfg.dur = b.dataset.d; siteDlgPaint(); });
+$('siteMsg').addEventListener('input', () => { siteCfg.touched = true; });
+$('siteGo').onclick = siteClose; $('siteX').onclick = () => $('siteM').classList.add('hide');
+$('siteM').addEventListener('click', e => { if (e.target === $('siteM')) $('siteM').classList.add('hide'); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $('siteM').classList.add('hide'); });
+setInterval(siteRender, 30000);
 
 /* ═══ مساعدات ═══ */
 function lastBy(o){ const l = String(o.log || '').split(';').filter(x => x && !/^(cedit|creq)@/.test(x)).pop(); if (!l) return ''; const u = l.split('@')[1]; return u ? '<span>👤 ' + esc(u === 'customer' ? 'العميل' : (staffNames[u] || u)) + '</span>' : ''; }

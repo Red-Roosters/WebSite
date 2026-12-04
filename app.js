@@ -288,7 +288,9 @@ try {
     rrEv('visit');
     if (window.rrMenuOvSync) rrMenuOvSync(CONFIG.couponApi);
     /* ═══ ساعات العمل ═══ */
+    const siteOff = () => { const s = window.RR_CFG && RR_CFG.site; return (s && s.off && (!s.until || s.until > Date.now())) ? s : null; };   /* الموقع مقفول للطلب (صيانة / كهرباء / سبب تقني) من الداشبورد */
     function isOpenNow() {
+        if (siteOff()) return false;
         const h = CONFIG.hours;
         if (!h.enabled) return true;
         let now;
@@ -300,7 +302,8 @@ try {
         return o <= c ? (n >= o && n < c) : (n >= o || n < c);
     }
     const t12 = t => { const h = +t.split(':')[0], m = t.split(':')[1], hh = (h % 12) || 12; return hh + (m !== '00' ? ':' + m : '') + ' ' + (h < 6 ? 'فجرًا' : h < 12 ? 'صباحًا' : 'مساءً'); };
-    const closedMsg = () => `⏰ المطعم حاليًا مغلق لأنه خارج ساعات العمل، هننتظر تشريفك لينا بطلب في مواعيد العمل من ${t12(CONFIG.hours.open)} إلى ${t12(CONFIG.hours.close)} 🐓`;
+    const siteWhen = u => { try { const d = new Date(u), tz = { timeZone: 'Africa/Cairo' }, same = d.toLocaleDateString('en-CA', tz) === new Date().toLocaleDateString('en-CA', tz); return (same ? '' : d.toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', timeZone: 'Africa/Cairo' }) + ' ') + 'الساعة ' + d.toLocaleTimeString('ar-EG', { hour: 'numeric', minute: '2-digit', timeZone: 'Africa/Cairo' }); } catch (e) { return ''; } };
+    const closedMsg = () => siteOff() ? '⛔ ' + (siteOff().msg || 'استقبال الطلبات أونلاين متوقف مؤقتًا') + (siteOff().until ? ' — هنرجع نستقبل طلباتك ' + siteWhen(siteOff().until) : ' — هنرجع في أسرع وقت 🐓') : `⏰ المطعم حاليًا مغلق لأنه خارج ساعات العمل، هننتظر تشريفك لينا بطلب في مواعيد العمل من ${t12(CONFIG.hours.open)} إلى ${t12(CONFIG.hours.close)} 🐓`;
     window.rrIsOpen = isOpenNow; window.rrClosedMsg = closedMsg;   /* السكربتات التانية تقرا نفس المواعيد (من الداشبورد) */
     /* شريط "مقفولين دلوقتي" أعلى الصفحة */
     (function closedBar() {
@@ -599,11 +602,12 @@ try {
     }
     cfgEnsure(true);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) cfgEnsure(false); });
-    setInterval(() => { if (!document.hidden) cfgEnsure(false); }, 300000);
+    setInterval(() => { if (!document.hidden) cfgEnsure(false); }, 120000);   /* كل دقيقتين: قفل/فتح الموقع من الداشبورد بيوصل للزباين بسرعة */
     /* إعدادات من الشيت: مواعيد · مناطق ورسوم · زحمة · وقف التوصيل (لو الشيت فاضي بنكمّل بالقيم المكتوبة في الموقع) */
     async function loadServerConfig() {
         const j = await (await fetch(apiUrl('action=config'))).json(); if (!j || !j.ok) return;
         window.RR_CFG = j; window.RR_CFG_T = Date.now();
+        try { window.rrSync && rrSync(); window.rrTick && rrTick(); } catch (e) {}
         try { applyPayCfg(); } catch (e) {}
         try { window.rrSchedShow && rrSchedShow(); } catch (e) {}
         if (j.hours) { CONFIG.hours.enabled = !!j.hours.enabled; if (j.hours.open) CONFIG.hours.open = j.hours.open; if (j.hours.close) CONFIG.hours.close = j.hours.close; if (window.rrSync) window.rrSync(); if (window.rrTick) window.rrTick(); }
@@ -897,7 +901,10 @@ imChips.previousElementSibling.style.display = noChips ? 'none' : '';
         function set(lat, lon, src, acc) {
             RR_LOC = { lat: +(+lat).toFixed(6), lon: +(+lon).toFixed(6) };
             const f = $('locField'); if (f) f.classList.remove('err');
-            say('✅ تم تحديد موقع التوصيل' + (src === 'gps' && acc ? ' (دقة حوالي ' + Math.round(acc) + ' متر)' : '') + ' — تقدر تحرّك الدبوس لو محتاج تظبطه', '#0a7a3c');
+            const q = pinQuote(), base = '✅ تم تحديد موقع التوصيل' + (src === 'gps' && acc ? ' (دقة حوالي ' + Math.round(acc) + ' متر)' : '');
+            if (q && q.out) say('⚠️ العنوان ده بعيد (' + q.km + ' كم) وخارج نطاق التوصيل — حرّك الدبوس أو كلمنا على 0237721525', '#b00020');
+            else say(base + (q ? ' — ' + q.km + ' كم · رسوم التوصيل ' + q.fee + ' ج.م' : ' — تقدر تحرّك الدبوس لو محتاج تظبطه'), '#0a7a3c');
+            try { renderSummary(); } catch (e) {}
         }
         function leaf(cb) {
             if (window.L && L.map) return cb();
@@ -931,7 +938,7 @@ imChips.previousElementSibling.style.display = noChips ? 'none' : '';
                 () => { b.disabled = false; say('⚠️ مقدرناش نحدد موقعك تلقائي — اختار مكانك على الخريطة', '#b00020'); openMap(); }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
         });
         mb.addEventListener('click', () => openMap());
-        return { reset() { RR_LOC = null; m.textContent = ''; box.style.display = 'none'; b.disabled = false; } };
+        return { reset() { RR_LOC = null; m.textContent = ''; box.style.display = 'none'; b.disabled = false; try { renderSummary(); } catch (e) {} } };
     })();
     function applyPayCfg() {
         const p = (window.RR_CFG && RR_CFG.pay) || null; if (!p) return;
@@ -967,7 +974,18 @@ imChips.previousElementSibling.style.display = noChips ? 'none' : '';
         let b = document.getElementById('freeBar'); if (!b) { b = document.createElement('div'); b.id = 'freeBar'; f.insertBefore(b, f.firstChild); }
         b.innerHTML = freeBarHtml();
     }
-    const curFee = () => pk() ? 0 : (areaVal.value === '' ? null : (freeApplies() ? 0 : CONFIG.areas[+areaVal.value].fee));
+    /* رسوم التوصيل من الدبوس (نفس معادلة السيرفر بالظبط): مسافة من الفرع × معامل الطرق ← شرائح. لو مش مفعّلة بترجع للرسوم حسب المنطقة */
+    function pinCfg() { const f = window.RR_CFG && RR_CFG.feePin; return (f && f.on && f.branch && f.tiers && f.tiers.length) ? f : null; }
+    function pinQuote() {
+        const c = pinCfg(); if (!c || !RR_LOC) return null;
+        const r = x => x * Math.PI / 180, a = r(c.branch[0]), b = r(RR_LOC.lat), dl = r(RR_LOC.lat - c.branch[0]), dn = r(RR_LOC.lon - c.branch[1]);
+        const h = Math.pow(Math.sin(dl / 2), 2) + Math.cos(a) * Math.cos(b) * Math.pow(Math.sin(dn / 2), 2);
+        const km = Math.round(12742 * Math.asin(Math.sqrt(h)) * (+c.factor || 1.3) * 10) / 10;
+        for (let i = 0; i < c.tiers.length; i++) if (km <= c.tiers[i][0]) return { km, fee: c.tiers[i][1], out: false };
+        return { km, fee: c.tiers[c.tiers.length - 1][1], out: true };
+    }
+    const estNow = () => !!pinCfg() && !RR_LOC && !pk();   /* الرسوم لسه تقريبية (حسب المنطقة) لحد ما العميل يحدد الدبوس */
+    const curFee = () => { if (pk()) return 0; const q = pinQuote(); if (q) return freeApplies() ? 0 : q.fee; return areaVal.value === '' ? null : (freeApplies() ? 0 : CONFIG.areas[+areaVal.value].fee); };
     function setType(v) {
         $('f_type').value = v;
         document.querySelectorAll('#otype button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
@@ -981,7 +999,7 @@ imChips.previousElementSibling.style.display = noChips ? 'none' : '';
         if (window.rrSchedShow) rrSchedShow();
     }
     document.querySelectorAll('#otype button').forEach(b => b.addEventListener('click', () => setType(b.dataset.v)));
-    window.rrArea = { areas: CONFIG.areas, set: setArea, setType: setType, fee: curFee, pk: pk, idx: () => areaVal.value, net: () => subtotal() - discount() };
+    window.rrArea = { areas: CONFIG.areas, set: setArea, setType: setType, fee: curFee, est: estNow, pk: pk, idx: () => areaVal.value, net: () => subtotal() - discount() };
 
     /* وقت التوصيل المتوقع: متوسط فعلي للمنطقة المختارة (لو متاح) + زيادة وقت الزحمة */
     function etaMin() {
@@ -1004,14 +1022,14 @@ imChips.previousElementSibling.style.display = noChips ? 'none' : '';
             freeBarHtml() +
             `<div class="sum-row" style="margin-top:10px"><span>المجموع</span><span>${fmt(sub)}</span></div>` +
             (d ? `<div class="sum-row disc"><span>🎟️ خصم (${esc(coupon.code)})</span><span>− ${fmt(d)}</span></div>` : (coupon && coupon.def.min && sub < coupon.def.min ? `<div class="sum-row" style="color:#c0392b;font-weight:800"><span>⚠️ كوبون ${esc(coupon.code)} مش مطبّق — محتاج طلب ${fmt(coupon.def.min)} على الأقل</span><span>ناقص ${fmt(coupon.def.min - sub)}</span></div>` : '')) +
-            `<div class="sum-row"><span>${pk() ? 'استلام من الفرع' : 'التوصيل'}</span><span>${pk() ? 'بدون رسوم' : (fee === null ? 'اختار المنطقة' : (fee === 0 && freeApplies() ? '<b class="free-tag">مجاني 🎉</b>' : fmt(fee)))}</span></div>` +
+            `<div class="sum-row"><span>${pk() ? 'استلام من الفرع' : 'التوصيل'}</span><span>${pk() ? 'بدون رسوم' : (fee === null ? 'اختار المنطقة' : (fee === 0 && freeApplies() ? '<b class="free-tag">مجاني 🎉</b>' : fmt(fee) + (estNow() ? ' <small>(تقريبية لحد ما تحدد موقعك)</small>' : '')))}</span></div>` +
             `<div class="sum-row total"><span>الإجمالي</span><span>${fmt(sub - d + (fee || 0))}</span></div>` +
             (pk() ? '' : deliveryNote());
     }
 
     $('goCheckout').addEventListener('click', () => {
         cfgEnsure(false);
-        if (!isOpenNow() && !schedCfg().on) { toast(closedMsg()); return; }
+        if (siteOff() || (!isOpenNow() && !schedCfg().on)) { toast(closedMsg()); return; }
         if (CONFIG.minOrder && subtotal() < CONFIG.minOrder) { toast(`أقل قيمة للطلب ${fmt(CONFIG.minOrder)}`); return; }
         { const so = soInCart(); if (so.length) { toast(soMsg(so), 6500); return; } refreshSoldout(); }
         closeAll(); renderSummary(); openEl('checkoutModal'); schedShow(); rrEv('checkout');
@@ -1038,6 +1056,7 @@ imChips.previousElementSibling.style.display = noChips ? 'none' : '';
         if (ok && !pickCheck()) { ok = false; first = first || $('ptText'); }
         const lok = pk() || !!RR_LOC, lf = $('locField'); if (lf) lf.classList.toggle('err', !lok);
         if (!lok) { ok = false; first = first || $('locBtn'); toast('📍 حدّد موقع التوصيل الأول — بـ «استخدم موقعي» أو من الخريطة', 5000); }
+        else if (!pk()) { const pq = pinQuote(); if (pq && pq.out) { ok = false; first = first || $('locBtn'); toast('📍 العنوان ده خارج نطاق التوصيل (' + pq.km + ' كم) — كلمنا على 0237721525 أو اختار الاستلام من الفرع', 7000); } }
         if (first) first.focus();
         return ok;
     }
@@ -1236,7 +1255,7 @@ imChips.previousElementSibling.style.display = noChips ? 'none' : '';
         e.preventDefault();
         if (sending) return;
         if (!cart.length) { toast('السلة فاضية'); return; }
-        if (!isOpenNow() && !(schedCfg().on && !pk() && SC.mode === 'later' && $('f_sched').value)) { toast(closedMsg()); return; }
+        if (siteOff() || (!isOpenNow() && !(schedCfg().on && !pk() && SC.mode === 'later' && $('f_sched').value))) { toast(closedMsg()); return; }
         if (!validate()) return;
         if (!pk() && SC.mode === 'later') { const st0 = +$('f_sched').value; if (!st0 || st0 < Date.now() + (schedCfg().min - 4) * 60000) { schedFill(); toast('⏰ الميعاد اللي اخترته فات — اختار ميعاد تاني', 6000); return; } }
         rrEv('submit');
@@ -1290,11 +1309,13 @@ imChips.previousElementSibling.style.display = noChips ? 'none' : '';
             if (coupon) markCouponUsed(coupon.code, v('f_phone'));
             dropUsedCoupon(v('f_phone')); return;
         }
+        if (res === 'site_off') { pendingId = null; try { window.rrSync && rrSync(); window.rrTick && rrTick(); } catch (e) {} toast(closedMsg(), 8000); return; }
         if (res === 'closed') { pendingId = null; toast(closedMsg(), 7000); return; }
         if (res === 'bad_pick') { pendingId = null; loadServerConfig().catch(() => {}); toast('⏰ موعد الاستلام لازم يكون بعد ' + pickMin() + ' دقيقة على الأقل من دلوقتي — اختار موعد تاني', 7000); return; }
         if (res === 'bad_sched') { pendingId = null; loadServerConfig().catch(() => {}); schedFill(); toast('⏰ الميعاد اللي اخترته مبقاش متاح — اختار ميعاد تاني', 7000); return; }
         if (res === 'pay_off') { pendingId = null; loadServerConfig().catch(() => {}); toast('⚠️ طريقة الدفع دي مش متاحة دلوقتي — اختار طريقة تانية', 7000); return; }
         if (res === 'unverified') { pendingId = null; loadServerConfig().catch(() => {}); if (await rrVerifyGate(num('f_phone'), true)) toast('✅ تم التحقق — اضغط تأكيد الطلب تاني', 6000); return; }
+        if (res === 'out_of_range') { pendingId = null; toast('📍 العنوان ده خارج نطاق التوصيل — كلمنا على 0237721525 أو اختار الاستلام من الفرع', 8000); return; }
         if (res === 'noloc') { pendingId = null; toast('📍 لازم تحدد موقع التوصيل على الخريطة الأول', 7000); const lf2 = $('locField'); if (lf2) { lf2.classList.add('err'); try { lf2.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {} } return; }
         if (res === 'blocked') { pendingId = null; toast('⚠️ تعذّر تنفيذ الطلب حاليًا. كلّمنا على 0237721525 وهنساعدك.', 9000); return; }
         if (/^coupon_(invalid|expired|limit|not_new)$/.test(res)) { pendingId = null; const bad = coupon && coupon.code; coupon = null; $('couponInput').value = ''; setCouponMsg(CP_ERR[res] || '', false); render(); renderSummary(); toast((CP_ERR[res] || '') + (bad ? ' (' + bad + ') — اتشال من طلبك، راجع الإجمالي وأكّد تاني' : ''), 7500); return; }
@@ -2217,16 +2238,16 @@ try {
   }
   window.rrSync=function(){
     var a=A(); if(!a) return;
-    var pk=a.pk(), i=a.idx(), has=i!==''&&a.areas[+i], fee=pk?0:(has?a.fee():null);
+    var pk=a.pk(), i=a.idx(), has=i!==''&&a.areas[+i], fee=pk?0:(has?a.fee():null), est=a.est&&a.est();
     document.getElementById('rrDelivIc').textContent=pk?'🏪':'🛵';
     document.querySelector('#rrDeliv small').textContent=pk?'الاستلام من':'التوصيل إلى';
     document.getElementById('rrDelivName').textContent=pk?'فرع فيصل المريوطية':(has?a.areas[+i].name:'اختار منطقتك');
-    document.getElementById('rrDelivFee').textContent=pk?'بدون رسوم':(has?(fee===0?'توصيل مجاني 🎉':'رسوم '+fmt(fee)):'');
+    document.getElementById('rrDelivFee').textContent=pk?'بدون رسوم':(has?(fee===0?'توصيل مجاني 🎉':'رسوم '+fmt(fee)+(est&&fee?' (تقريبية)':'')):'');
     if(has){ LSs('rr_area',String(i)); LSs('rr_area_n',a.areas[+i].name); window.RR_SAVED_AREA=a.areas[+i].name; }
     var r=cartRows(); if(!r) return;
     r.f.firstChild.textContent=pk?'🏪 استلام من الفرع':'🛵 التوصيل'+(has?' ('+a.areas[+i].name+')':'');
     if(fee===null){ r.f.lastChild.innerHTML='<b class="rr-link">اختار منطقتك</b>'; r.t.style.display='none'; }
-    else{ r.f.lastChild.textContent=pk?'بدون رسوم':(fee===0?'مجاني 🎉':fmt(fee)); r.t.style.display=''; r.t.lastChild.textContent=fmt(a.net()+fee); }
+    else{ r.f.lastChild.textContent=pk?'بدون رسوم':(fee===0?'مجاني 🎉':fmt(fee)+(est?' (تقريبية)':'')); r.t.style.display=''; r.t.lastChild.textContent=fmt(a.net()+fee); }
   };
   /* استرجاع آخر منطقة اختارها العميل */
   var a0=A(); if(a0){ var sn0=LSg('rr_area_n'), sv=LSg('rr_area'), si0=sn0?a0.areas.findIndex(function(x){return x.name===sn0}):(sv!==null?+sv:-1); if(a0.idx()===''&&si0>=0&&a0.areas[si0]) a0.set(si0); }
@@ -2269,7 +2290,7 @@ try {
     if(!o.did&&window.rrDid) o.did=window.rrDid();
     if(o.coupon==='FRIEND'&&!o.ref){ try{ o.ref=localStorage.getItem('rr_ref')||''; }catch(e){} }   // كود دعوة الصاحب
     function attempt(n){ return post1(o,18000).then(function(j){
-        if(j&&j.ok) return 'ok'; if(j&&j.error==='coupon_used') return 'coupon_used'; if(j&&j.error==='closed') return 'closed'; if(j&&j.error==='pay_off') return 'pay_off'; if(j&&/^coupon_(invalid|expired|limit|not_new)$/.test(j.error)) return j.error; if(j&&j.error==='blocked') return 'blocked'; if(j&&j.error==='noloc') return 'noloc'; if(j&&j.error==='unverified') return 'unverified'; if(j&&j.error==='bad_sched') return 'bad_sched'; if(j&&j.error==='bad_pick') return 'bad_pick'; if(j&&j.error==='busy') return 'busy'; if(j&&j.error==='bad_total') return 'bad_total'; if(j&&(j.error==='bad_price'||j.error==='bad_item')) return 'bad_price'; if(j&&/^(delivery_paused|area_closed|bad_area)$/.test(j.error)) return j.error; if(j&&j.error==='soldout'){ window.rrSoNames=j.items||[]; return 'soldout'; }
+        if(j&&j.ok) return 'ok'; if(j&&j.error==='coupon_used') return 'coupon_used'; if(j&&j.error==='closed') return 'closed'; if(j&&j.error==='pay_off') return 'pay_off'; if(j&&/^coupon_(invalid|expired|limit|not_new)$/.test(j.error)) return j.error; if(j&&j.error==='blocked') return 'blocked'; if(j&&j.error==='noloc') return 'noloc'; if(j&&j.error==='out_of_range') return 'out_of_range'; if(j&&j.error==='site_off'){window.RR_CFG=window.RR_CFG||{};window.RR_CFG.site={off:true,msg:j.msg||'',until:j.until||0};return 'site_off';} if(j&&j.error==='unverified') return 'unverified'; if(j&&j.error==='bad_sched') return 'bad_sched'; if(j&&j.error==='bad_pick') return 'bad_pick'; if(j&&j.error==='busy') return 'busy'; if(j&&j.error==='bad_total') return 'bad_total'; if(j&&(j.error==='bad_price'||j.error==='bad_item')) return 'bad_price'; if(j&&/^(delivery_paused|area_closed|bad_area)$/.test(j.error)) return j.error; if(j&&j.error==='soldout'){ window.rrSoNames=j.items||[]; return 'soldout'; }
         return n<2?attempt(n+1):'fail';
       },function(){ return n<2?attempt(n+1):'fail'; }); }
     return attempt(1).then(function(r){
