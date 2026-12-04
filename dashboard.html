@@ -635,6 +635,25 @@ function beepUrgent(force){   // صوت مختلف (سارينة سريعة) ل�
   } catch (e) {}
   lastBeep = Date.now();
 }
+/* ═══ أصوات إضافية: تعديل/إلغاء (جرس ناعم) · تأخير (بوز واطي بطيء) ═══ */
+function playSeq(seq, type, peak, len){   // seq: [[تأخير بالثواني, تردد]]
+  try { seq.forEach(x => { const d = x[0], o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.value = x[1];
+    g.gain.setValueAtTime(.0001, ac.currentTime + d); g.gain.exponentialRampToValueAtTime(peak * vol, ac.currentTime + d + .03); g.gain.exponentialRampToValueAtTime(.0001, ac.currentTime + d + len);
+    o.connect(g); g.connect(ac.destination); o.start(ac.currentTime + d); o.stop(ac.currentTime + d + len + .03); });
+  } catch (e) {}
+  lastBeep = Date.now();
+}
+function beepChange(force){ if ((!sound && !force) || !audioOk()) return; playSeq([[0, 988], [.32, 659], [.8, 988], [1.12, 659]], 'triangle', .5, .3); }   // دينج-دونج ×٢
+function beepLate(force){ if ((!sound && !force) || !audioOk()) return; playSeq([[0, 262], [.5, 262], [1, 196]], 'square', .28, .4); }   // بوز واطي بطيء ×٣
+const changeSnd = () => changes.some(c => c.kind !== 'drvissue') ? beepChange : beepLate;   // بلاغ الطيار بصوت التأخير، والباقي (تعديل/إلغاء/طلب تعديل/طلب إلغاء) بصوت التعديل
+let lateKnown = null;
+function lateCheck(){   // طلب اتأخر (غير الجديد — الجديد ليه سارينة المستعجل): تنبيه مرة واحدة لكل طلب
+  const now = Date.now(), cur = new Set(), fresh = [];
+  orders.forEach(o => { if (o.status === 'new' || !ACTIVE.includes(o.status)) return; const lim = o.sched ? 10 : LATE_MIN, mins = (now - eff(o)) / 6e4;
+    if (mins > lim) { cur.add(o.id); if (lateKnown && !lateKnown.has(o.id)) fresh.push({o, mins}); } });
+  lateKnown = cur;
+  if (fresh.length) { toast('⏰ طلب متأخر: ' + fresh.map(x => '#' + x.o.id + ' (' + Math.round(x.mins) + ' د)').join('، ')); pushNotify('⏰ طلب متأخر — ريد روستر', fresh.map(x => '#' + x.o.id + ' · ' + x.o.name).join('\n')); beepLate(); }
+}
 function ringTick(){
   const n = newOrders().length, m = changes.length;
   syncAlert();
@@ -644,7 +663,7 @@ function ringTick(){
   flip = !flip; document.title = (flip ? (n ? (un.length ? '🚨 ' : '🔔 ') : '✏️ ') : '(' + (n + m) + ') ') + (n ? (un.length ? 'طلب مستني!' : 'طلب جديد!') : 'تعديل من عميل!');
   if (sound) {
     if (!audioOk()) $('unlock').classList.remove('hide'); else $('unlock').classList.add('hide');
-    if (Date.now() - lastBeep > 1500) (un.length ? beepUrgent() : beep());
+    if (Date.now() - lastBeep > 1500) { if (un.length) beepUrgent(); else if (n && m) (flip ? beep() : changeSnd()()); else if (n) beep(); else changeSnd()(); }
     try { navigator.vibrate && navigator.vibrate([300, 150, 300]); } catch (e) {}
   }
 }
@@ -697,6 +716,7 @@ async function loadNow(){
     if (freshCh.length) { toast('✏️ ' + freshCh.map(c => (CHK_S[c.kind] || '') + ' #' + c.id + ' — ' + c.name).join('، ')); pushNotify('✏️ تعديل من عميل — ريد روستر', freshCh.map(c => (CHK_S[c.kind] || '') + ' #' + c.id + ' · ' + c.name).join('\n')); chOpen(); ringTick(); }
     { const dn = orders.filter(isDue), fd = dn.filter(o => !dueKnown.has(o.id)); dn.forEach(o => dueKnown.add(o.id));   // طلب مجدول قرّب ميعاده: تنبيه مرة واحدة
       if (fd.length) { toast('⏰ طلب مجدول قرّب: ' + fd.map(o => '#' + o.id + ' ' + clock(o.sched)).join('، ')); pushNotify('⏰ طلب مجدول قرّب — ريد روستر', fd.map(o => o.name + ' · ' + clock(o.sched)).join('\n')); beep(); } }
+    lateCheck();
     if (fresh.length) { toast('🔔 طلب جديد: ' + fresh.map(o => o.name).join('، ')); pushNotify('🔔 طلب جديد — ريد روستر', fresh.map(o => o.name + ' · ' + o.total + ' ج').join('\n')); ringTick(); }
     return true;
   } catch (e) { setLive(false); }
@@ -876,7 +896,7 @@ function dvCheck(){
   });
   dvSilent = [...m.values()];
   const ids = new Set(dvSilent.map(e => e.dv.id));
-  dvSilent.forEach(e => { if (!dvNotified.has(e.dv.id)) { dvNotified.add(e.dv.id); toast('📡 ' + e.dv.name + ' بطّل يبعت موقع بقاله ' + e.mins + ' دقيقة'); pushNotify('📡 طيار بطّل يبعت موقع — ريد روستر', e.dv.name + ' · طلب #' + e.os.map(o => o.id).join('، #')); } });
+  dvSilent.forEach(e => { if (!dvNotified.has(e.dv.id)) { dvNotified.add(e.dv.id); toast('📡 ' + e.dv.name + ' بطّل يبعت موقع بقاله ' + e.mins + ' دقيقة'); pushNotify('📡 طيار بطّل يبعت موقع — ريد روستر', e.dv.name + ' · طلب #' + e.os.map(o => o.id).join('، #')); beepLate(); } });
   [...dvNotified].forEach(id => { if (!ids.has(id)) dvNotified.delete(id); });
   const bar = $('dvBar');
   if (bar) { bar.classList.toggle('hide', !dvSilent.length); if (dvSilent.length) bar.textContent = '📡 ' + dvSilent.map(e => e.dv.name + ' (#' + e.os.map(o => o.id).join('، #') + ') بقاله ' + e.mins + ' د').join(' · ') + ' — بطّل يبعت موقع'; }
@@ -894,10 +914,10 @@ function sameAddr(a, b){
 function sndPop(){
   let p = $('sndPop'); if (p) return p;
   p = document.createElement('div'); p.id = 'sndPop'; p.className = 'hide';
-  p.innerHTML = '<b>🎚️ صوت التنبيه</b><label>مستوى الصوت <input id="sndVol" type="range" min="10" max="100" step="5"></label><div class="sr"><button type="button" class="btn ghost" data-sn="n">▶ تجربة العادي</button><button type="button" class="btn ghost" data-sn="u">🚨 تجربة المستعجل</button></div><small>العادي: طلب جديد · المستعجل: طلب مستني أكتر من ' + UNATT_MIN + ' دقايق</small>';
+  p.innerHTML = '<b>🎚️ صوت التنبيه</b><label>مستوى الصوت <input id="sndVol" type="range" min="10" max="100" step="5"></label><div class="sr"><button type="button" class="btn ghost" data-sn="n">▶ تجربة العادي</button><button type="button" class="btn ghost" data-sn="u">🚨 تجربة المستعجل</button><button type="button" class="btn ghost" data-sn="c">✏️ تجربة التعديل/الإلغاء</button><button type="button" class="btn ghost" data-sn="l">⏰ تجربة التأخير</button></div><small>العادي: طلب جديد · المستعجل: طلب جديد مستني أكتر من ' + UNATT_MIN + ' دقايق · التعديل/الإلغاء: طلب من العميل · التأخير: طلب أو طيار اتأخر</small>';
   document.body.appendChild(p);
   p.querySelector('#sndVol').oninput = e => { vol = e.target.value / 100; try { localStorage.setItem('rr_vol', String(vol)); } catch (x) {} };
-  p.addEventListener('click', e => { const b = e.target.closest('[data-sn]'); if (!b) return; beepUnlock(); if (b.dataset.sn === 'u') beepUrgent(true); else beep(true); });
+  p.addEventListener('click', e => { const b = e.target.closest('[data-sn]'); if (!b) return; beepUnlock(); const k = b.dataset.sn; if (k === 'u') beepUrgent(true); else if (k === 'c') beepChange(true); else if (k === 'l') beepLate(true); else beep(true); });
   return p;
 }
 $('sndCfg').onclick = e => { e.stopPropagation(); const p = sndPop(); p.querySelector('#sndVol').value = Math.round(vol * 100); p.classList.toggle('hide'); beepUnlock();
@@ -2107,7 +2127,7 @@ function alUpdate(list){
   const ch = $('alChip'), n = alState.length; ch.classList.toggle('hide', !n); ch.classList.toggle('al-hi', alState.some(a => a.sev === 'hi'));
   ch.textContent = '🚨 ' + num(n) + ' تنبيه';
   const ks = new Set(alState.map(a => a.k));
-  if (alKnown) { const nw = alState.filter(a => !alKnown.has(a.k)); if (nw.length) { toast('🚨 ' + nw[0].msg); if (nw.some(a => a.type !== 'new_wait')) beep(); } }   // طلب جديد مستني: السارينة المستعجلة بترن أصلًا
+  if (alKnown) { const nw = alState.filter(a => !alKnown.has(a.k)); if (nw.length) { toast('🚨 ' + nw[0].msg); if (nw.some(a => a.type === 'noack' || a.type === 'stuck')) beepLate(); else if (nw.some(a => a.type !== 'new_wait')) beep(); } }   // طلب جديد مستني: السارينة المستعجلة بترن أصلًا
   alKnown = ks;
   if (!$('alM').classList.contains('hide')) alRender();
 }
