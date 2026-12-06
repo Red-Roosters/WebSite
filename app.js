@@ -216,7 +216,7 @@ try {
         .replace(/\s+/g, ' ').trim();
 
     // أصناف بيف داخل أقسام تانية (بالاسم)
-    const NO_SPICE_NAMES = ['كومبو الروقان', 'عرض الفسحة 3'].map(s => norm(s));
+    const NO_SPICE_NAMES = ['كومبو الروقان', 'عرض الفسحة 3', 'بوكس زنجر سوبريم'].map(s => norm(s));
     let cart = LS.get('rr_cart', []);
     let coupon = null; // { code, def }
 
@@ -258,6 +258,7 @@ try {
         'عرض الروقان 3':    [{ title: 'التويستر', options: TWISTER }],
         'عرض الروقان 5':    [{ title: 'التويستر', options: TWISTER }, { title: 'السوبريم', options: SUPREME }],
         'دابل راب':         [{ title: 'الراب الأول', options: TWISTER }, { title: 'الراب التاني', options: TWISTER }],
+        'بوكس زنجر سوبريم': [{ title: 'الساندوتش الأول', options: SUPREME }, { title: 'الساندوتش التاني', options: SUPREME }],
         'عرض اللانش بوكس 1': [{ title: 'التويستر', options: TWISTER }],
                 'عرض الفسحة 2':     [
             { title: 'ساندوتش التشيكن', options: CHICKEN },
