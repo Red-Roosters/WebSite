@@ -2371,6 +2371,7 @@ function seAreaRender(){
   let h = seBuiltin ? '<div class="warnb" style="margin-bottom:10px">المناطق دلوقتي جاية من ملف الموقع (مش متدارة من الشيت). استورد القايمة مرة واحدة عشان تقدر تغيّر الرسوم وتقفل أي منطقة من هنا.</div><button class="btn main" id="seImport" type="button">📥 استيراد مناطق الموقع</button>' : '';
   if (!seBuiltin || seAreas.length) {
     h += '<div class="rng" style="margin:8px 0"><input id="seQ" type="search" placeholder="🔎 ابحث عن منطقة" value="' + esc(seFilter) + '"><button class="btn ghost" id="seAdd" type="button">➕ منطقة جديدة</button><button class="btn main" id="seAsave" type="button">💾 حفظ المناطق</button></div>' +
+      '<div class="rng" style="margin:8px 0;align-items:center"><span>💰 زوّد على رسوم كل المناطق</span><input id="seBulk" type="number" min="1" max="50" value="5" style="width:80px"> <span>ج</span><button class="btn ghost" id="seBulkGo" type="button">➕ طبّق وحفظ</button></div>' +
       '<div class="arow" style="font-weight:800;border-top:0"><span>المنطقة</span><span>الرسوم (ج)</span><span>شغّالة</span><span></span></div>' +
       seAreas.map((a, i) => (!q || a.name.toLowerCase().includes(q)) ? '<div class="arow' + (a.active === false ? ' off' : '') + '"><input type="text" data-k="name" data-i="' + i + '" value="' + esc(a.name) + '"><input type="number" min="0" max="150" data-k="fee" data-i="' + i + '" value="' + (+a.fee || 0) + '"><label class="ck"><input type="checkbox" data-k="active" data-i="' + i + '"' + (a.active === false ? '' : ' checked') + '></label><button class="btn danger tiny" data-del="' + i + '" type="button">🗑️</button></div>' : '').join('') +
       '<div class="hint">منطقة مقفولة = العميل ما يقدرش يختارها ولو بعت طلب السيرفر بيرفضه. رسوم التوصيل بيتحقق منها السيرفر كمان. أي منطقة تتضاف أو تتغيّر بتظهر للعملاء خلال دقيقة تقريبًا.</div>';
@@ -2383,6 +2384,14 @@ $('seAreas').addEventListener('change', e => { const t = e.target; if (t.dataset
 $('seAreas').addEventListener('click', async e => {
   const t = e.target.closest('button'); if (!t) return;
   if (t.dataset.del != null) { if (confirm('حذف المنطقة «' + seAreas[+t.dataset.del].name + '»؟')) { seAreas.splice(+t.dataset.del, 1); seAreaRender(); } return; }
+  if (t.id === 'seBulkGo') {
+    const n = Math.round(+$('seBulk').value);
+    if (!(n >= 1 && n <= 50)) return toast('⚠️ اكتب مبلغ من 1 لـ 50');
+    if (!seAreas.length) return toast('مفيش مناطق');
+    const over = seAreas.filter(a => (+a.fee || 0) + n > 150).length;
+    if (!confirm('هتزوّد ' + n + ' ج على رسوم ' + seAreas.length + ' منطقة (الشغّالة والمقفولة)' + (over ? '\n(' + over + ' منطقة هتتثبّت على الحد الأقصى 150 ج)' : '') + '\nتأكيد؟')) return;
+    seAreas.forEach(a => { a.fee = Math.min(150, (+a.fee || 0) + n); });
+    seAreaRender(); $('seAsave').click(); return; }
   if (t.id === 'seAdd') { seAreas.unshift({name:'', fee:0, active:true}); seFilter = ''; seAreaRender(); const f = document.querySelector('.arow input[type=text]'); if (f) f.focus(); return; }
   if (t.id === 'seImport') {
     try { const r = await fetch(new URL('index.html', location.href).href, {cache:'no-store'}), txt = await r.text(), m = /areas\s*:\s*\[([\s\S]*?)\n\s*\]/.exec(txt); if (!m) return toast('⚠️ مقدرناش نقرا المناطق من الموقع');
