@@ -606,7 +606,18 @@ let changes = [], chKnown = null, chDone = new Map(), orders = [], tab = 'board'
 
 /* ═══ API ═══ */
 const post = b => { if (token && b.action !== 'login') { b = Object.assign({}, b, {token}); delete b.pass; }   // التوكن بس بيتبعت — كلمة السر مابتتخزنش ولا بتتبعت تاني
-  return fetch(API, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(b)}).then(r => r.json()); };
+  const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 28000);   // مفيش طلب يعلّق أكتر من ٢٨ ثانية
+  return fetch(API, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(b), signal:ctl.signal}).then(r => r.json()).finally(() => clearTimeout(tm)); };
+const RETRY_ERR = new Set(['busy', 'network']);
+async function postRetry(b, tries){   // إعادة محاولة لو السيرفر مشغول أو النت قطع لحظة (الأوامر دي آمنة تتكرر)
+  tries = tries || 3; let last = {ok:false, error:'network'};
+  for (let k = 0; k < tries; k++) {
+    try { const j = await post(b); if (j && (j.ok || !RETRY_ERR.has(j.error))) { j._retried = k > 0; return j; } last = j || last; }
+    catch (e) { last = {ok:false, error:'network'}; }
+    if (k < tries - 1) await new Promise(r => setTimeout(r, 1500 * (k + 1)));
+  }
+  return last;
+}
 function askNotify(){ try { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission(); } catch (e) {} }
 function pushNotify(t, body){ try { if ('Notification' in window && Notification.permission === 'granted' && document.hidden) new Notification(t, {body, tag:'rr-new', renotify:true}); } catch (e) {} }
 
@@ -1277,20 +1288,20 @@ async function setStatus(id, st, reason, driver, after, noUndo){
   if (st === 'cancelled' && reason === undefined) return openCancel(id);   // الأول بنسأل عن السبب
   const prev = {s: o.status, r: o.reason, u: o.updated}, rs = st === 'cancelled' ? reason : '';
   const p = pend.get(id) || {}; p.st = st; p.reason = rs; p.upd = Date.now(); p.t = Date.now(); p.busy = (p.busy || 0) + 1; pend.set(id, p);
-  o.status = st; o.reason = rs; o.updated = p.upd; render();
+  o.status = st; o.reason = rs; o.updated = p.upd; keepScroll(render);   // keepScroll: الصفحة ماتقفزش لفوق لما كارت يتنقل
   const mv = document.querySelector('.card[data-id="' + id + '"]');
-  if (mv) { mv.classList.add('moved'); const c = mv.closest('.col'); if (c) c.scrollIntoView({behavior:'smooth', inline:'center', block:'nearest'}); }
+  if (mv) mv.classList.add('moved');
   const hold = !noUndo && FINAL_ST.includes(st) ? {} : null, u = noUndo ? null : {id, st, prev, hold};
   if (u) undoShow(u); else toast('⏳ بنحفظ ' + id + ' ← ' + LABEL[st] + '...');
   chain[id] = (chain[id] || Promise.resolve()).then(async () => {
     try {
       if (hold) { if (hold.undone) return; await new Promise(r => { hold.r = r; hold.t = setTimeout(r, UNDO_MS + 300); }); if (hold.undone) return; }
-      const j = await post({action:'setStatus', user, id, status:st, reason:rs, deferPush:true, driver});
+      const j = await postRetry({action:'setStatus', user, id, status:st, reason:rs, deferPush:true, driver});
       if (!j.ok) throw new Error(j.error || 'fail');
       p.t = Date.now(); if (p.st === st) p.upd = j.updated || p.upd;
       toast('✅ ' + id + ' ← ' + LABEL[st]);
       if (after) { try { after(); } catch (e) {} }
-      if (!j.same && !noUndo) {   // إشعار العميل في الخلفية (التراجع نفسه مابيبعتش إشعار) (مش بيعطّل الشاشة)
+      if ((!j.same || j._retried) && !noUndo) {   // إشعار العميل في الخلفية (التراجع نفسه مابيبعتش إشعار) (مش بيعطّل الشاشة)
         const push = () => post({action:'pushStatus', user, id, status:st, reason:rs}).catch(() => {});
         if (u && !hold && U === u) u.pushFn = push; else if (!(u && u.cancelled)) push();
       }
@@ -1298,18 +1309,18 @@ async function setStatus(id, st, reason, driver, after, noUndo){
       if (p.st === st) { p.st = undefined; const x = orders.find(y => y.id === id); if (x) { x.status = prev.s; x.reason = prev.r; x.updated = prev.u; } }
       if (U === u) undoClear(false);
       toast(String(e.message) === 'forbidden' ? '⛔ مش مسموح للموظف يعدّل طلب منتهي' : '⚠️ معرفناش نحفظ التغيير، جرّب تاني'); load();
-    } finally { p.busy--; render(); }
+    } finally { p.busy--; keepScroll(render); }
   });
 }
 
 async function setPaid(id, paid){
   const o = orders.find(x => x.id === id); if (!o) return; const prev = o.paid;
   const p = pend.get(id) || {}; p.paid = paid; p.t = Date.now(); p.busy = (p.busy || 0) + 1; pend.set(id, p);
-  o.paid = paid; render(); toast('⏳ بنحفظ...');
+  o.paid = paid; keepScroll(render); toast('⏳ بنحفظ...');
   chain[id] = (chain[id] || Promise.resolve()).then(async () => {
-    try { const j = await post({action:'setPaid', user, id, paid}); if (!j.ok) throw 0; p.t = Date.now(); toast(paid ? '💰 اتسجّل استلام التحويل: ' + id : '↩︎ اتشال تأكيد التحويل: ' + id); }
+    try { const j = await postRetry({action:'setPaid', user, id, paid}); if (!j.ok) throw 0; p.t = Date.now(); toast(paid ? '💰 اتسجّل استلام التحويل: ' + id : '↩︎ اتشال تأكيد التحويل: ' + id); }
     catch (e) { if (p.paid === paid) { p.paid = undefined; const x = orders.find(y => y.id === id); if (x) x.paid = prev; } toast('⚠️ معرفناش نحفظ التغيير، جرّب تاني'); load(); }
-    finally { p.busy--; render(); }
+    finally { p.busy--; keepScroll(render); }
   });
 }
 
@@ -2565,12 +2576,12 @@ $('lgForm').addEventListener('submit', async e => {
   $('lgErr').textContent = '⏳...';
   beepUnlock(); askNotify();
   try {
-    const j = await post({action:'login', user:u, pass:v, remember:$('remember').checked});
-    if (!j.ok) { $('lgErr').textContent = AUTH_ERR[j.error] || 'فشل الدخول'; return; }
+    const j = await postRetry({action:'login', user:u, pass:v, remember:$('remember').checked}, 2);
+    if (!j.ok) { $('lgErr').textContent = j.error === 'busy' ? '⚠️ السيرفر مشغول دلوقتي، جرّب تاني بعد ثواني' : j.error === 'network' ? '⚠️ السيرفر بطيء أو مفيش اتصال، جرّب تاني' : (AUTH_ERR[j.error] || 'فشل الدخول'); return; }
     user = j.user; token = j.token; pass = '';
     (($('remember').checked) ? localStorage : sessionStorage).setItem('rr_admin_cred', JSON.stringify({u:user, t:token}));   // توكن بس (بينتهي ويتلغي بالخروج)
     $('lgErr').textContent = ''; $('pin').value = ''; start();
-  } catch (err) { $('lgErr').textContent = '⚠️ مفيش اتصال، جرّب تاني'; }
+  } catch (err) { $('lgErr').textContent = '⚠️ السيرفر بطيء أو مفيش اتصال، جرّب تاني'; }
 });
 /* لو كان فيه كلمة سر متخزنة من النسخة القديمة: بنحوّلها لتوكن ونمسحها من الجهاز */
 (async function init(){
