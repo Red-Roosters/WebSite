@@ -1070,29 +1070,48 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
   rxOk.add(b.dataset.rx + b.dataset.o); if (b.dataset.s) rxOk.add('d' + b.dataset.s); rxSave(); keepScroll(render); });
 function cardHtml(o){
   const lim = o.sched ? 10 : LATE_MIN, mins = (Date.now() - eff(o)) / 60000, late = ACTIVE.includes(o.status) && mins > lim, ns = nextStep(o);
+  const act = ACTIVE.includes(o.status), pick = o.type === 'pickup';
+  /* ١) الراس: رقم الطلب + الحالة، وتحتهم النوع والوقت */
+  const head = '<div class="top c-head"><span class="oid">#' + esc(o.id) + '</span><span class="chip ' + o.status + '">' + esc(lbl(o)) + '</span></div>' +
+    '<div class="c-meta"><span class="c-tp ' + (pick ? 'pk' : 'dl') + '">' + (pick ? '🏪 استلام من الفرع' : '🛵 دليفري') + '</span>' +
+    (late ? '<span class="late c-late">⏰ عدّى ' + lim + ' دقيقة</span>' : '') +
+    '<span class="c-tm">🕒 ' + (o.sched ? 'اتطلب ' : '') + clock(o.time) + ' · ' + ago(o.time) + '</span>' + lastBy(o) + edBadge(o) + '</div>';
+  /* ٢) التنبيهات: كلها في مكان واحد فوق، بترتيب ثابت */
+  const al = schedHtml(o) + flagHtml(o) + rxHtml(o);
+  /* ٣) العميل: الاسم + الأرقام + العنوان */
+  const ph = p => '<span class="c-ph"><a class="c-num" href="#" data-copy="' + esc(p) + '" title="اضغط للنسخ">' + esc(p) + '</a><a class="c-call" href="tel:' + esc(p) + '" title="اتصال" aria-label="اتصال">📞</a></span>';
+  const who = '<div class="who c-who"' + (role === 'manager' ? ' data-prof="' + esc(o.phone) + '" data-nm="' + esc(o.name) + '" title="ملف العميل"' : '') + '><i class="av">' + esc((o.name || '?').trim().charAt(0)) + '</i><span>' + esc(o.name) + '</span></div>';
+  const contact = '<div class="c-contact">' + ph(o.phone) + (o.phone2 ? ph(o.phone2) : '') + '<a class="c-wa" target="_blank" rel="noopener" href="' + waLink(o) + '" title="ابعت تحديث للعميل على واتساب">💬 تحديث للعميل</a></div>';
+  const map = !pick && o.lat != null && act ? '<a class="c-map" href="https://www.google.com/maps/dir/?api=1&destination=' + o.lat + ',' + o.lon + '" target="_blank" rel="noopener">🧭 لوكيشن العميل على الخريطة</a>' : '';
+  const where = '<div class="c-addr"><span class="tx">📍 ' + esc(o.address) + '</span>' + map + '</div>';
+  /* ٤) الطلب: الأصناف ← الحساب ← الدفع */
+  const items = '<div class="c-items">' + o.items.map(i => '<div class="c-it"><span class="q">' + i.q + '×</span><span class="n"><b>' + esc(i.n) + '</b>' +
+    ((i.o && i.o.length) ? '<small>' + esc(i.o.join('، ')) + '</small>' : '') + (i.t ? '<small>📝 ' + esc(i.t) + '</small>' : '') + '</span><span class="p">' + (i.p * i.q) + '</span></div>').join('') + '</div>';
+  const sum = '<div class="c-sum"><div><span>المجموع</span><span>' + o.subtotal + '</span></div>' +
+    (o.discount ? '<div class="dsc"><span>🎟️ خصم' + (o.coupon ? ' (' + esc(o.coupon) + ')' : '') + '</span><span>− ' + o.discount + '</span></div>' : '') +
+    '<div><span>' + (pick ? 'استلام' : 'التوصيل') + '</span><span>' + (o.fee || 'بدون رسوم') + '</span></div></div>' +
+    '<div class="c-total"><div class="tt"><small>الإجمالي</small><strong>' + o.total + ' ج.م</strong></div><span class="c-pm ' + (o.payment === 'cash' ? 'cash' : 'online') + '">' + (PAY[o.payment] || esc(o.payment)) + '</span></div>';
+  const pay = o.payment !== 'cash' ? '<div class="payst c-payst ' + (o.paid ? 'ok' : 'wait') + '"><span>' + (o.paid ? '✅ تم استلام التحويل' : '⏳ مستني التحويل') + (o.payref ? ' · مرجع: <b dir="ltr">' + esc(o.payref) + '</b>' : '') + '</span><button class="btn ghost" data-act="paid" data-p="' + (o.paid ? 0 : 1) + '">' + (o.paid ? '↩︎ لسه ماوصلش' : '💰 تم الاستلام') + '</button></div>' : '';
+  const notes = (o.notes ? '<div class="note c-note"><b>ملاحظة العميل</b><span>📝 ' + esc(o.notes) + '</span></div>' : '') +
+    (o.status === 'cancelled' ? (() => { const sc = cxSrc(o); return '<div class="rsn">❌ ' + (o.reason ? 'سبب الإلغاء: ' + esc(o.reason) : 'اتلغى من غير سبب مسجّل') + (sc ? ' · ألغاه: ' + esc(sc.t) : '') + '</div>'; })() : '');
+  /* ٥) الطيار: بياناته وأزراره مع بعض */
+  const drv = o.status === 'out' && !pick && drivers.length ? (() => { const dv = drivers.find(x => x.id === dasg[o.id]);
+    return '<div class="c-drv"><div class="dh">🛵 الطيار: <b>' + (dv ? esc(dv.name) + ' ' + dDot(dv.id) : 'مش محدد (العميل مش شايف خريطة)') + '</b>' +
+      (dv && dvSilent.some(e => e.os.some(x => x.id === o.id)) ? ' <span class="late">📡 بطّل يبعت موقع</span>' : '') +
+      (dv ? (dack[o.id] ? ' <small class="ok">✅ استلم ' + new Date(dack[o.id]).toLocaleTimeString('ar-EG', {hour:'numeric', minute:'2-digit'}) + '</small>' : ' <small class="late">⏳ لسه ماأكدش الاستلام</small>') : '') + '</div>' +
+      '<div class="da"><button class="btn ghost" data-act="drv">🛵 غيّر الطيار</button>' + (dasg[o.id] ? '<button class="btn ghost" data-act="drvmap">🗺️ الخريطة</button><button class="btn ghost" data-act="drvwa">📲 ابعت للطيار</button>' : '') + '</div></div>'; })() : '';
+  /* ٦) الأزرار: الخطوة الجاية كبيرة، الباقي صغير، والإلغاء لوحده بعيد */
+  const end = (act ? '<button class="btn danger" data-act="set" data-st="cancelled">إلغاء الطلب</button>' : '') +
+    (!act && can('finished') ? '<button class="btn ghost" data-act="set" data-st="new">↩︎ رجّعه جديد</button>' : '');
+  const acts = '<div class="acts">' + (ns ? '<button class="btn main" data-act="set" data-st="' + ns[0] + '">' + ns[1] + '</button>' : '') +
+    '<div class="acts-2"><button class="btn ghost" data-act="print">🖨️ طباعة</button>' + flagBtns(o) + '</div>' + (end ? '<div class="acts-end">' + end + '</div>' : '') + '</div>';
   return '<article class="card ' + o.status + (late ? ' late' : '') + (o.status === 'new' && Date.now() - o.time > UNATT_MIN * 6e4 ? ' unatt' : '') + (o.sched ? ' sch' : '') + ((pend.get(o.id) || {}).busy ? ' saving' : '') + '" data-id="' + esc(o.id) + '">' +
-    '<div class="top"><span class="oid">#' + esc(o.id) + '</span><span class="chip ' + o.status + '">' + esc(lbl(o)) + '</span></div>' +
-    schedHtml(o) + '<div class="sub"><span>🕒 ' + (o.sched ? 'اتطلب ' : '') + clock(o.time) + ' · ' + ago(o.time) + '</span><span>' + (o.type === 'pickup' ? '🏪 استلام من الفرع' : '🛵 دليفري') + '</span>' + lastBy(o) + edBadge(o) + (late ? '<span class="late">⏰ عدّى ' + lim + ' دقيقة</span>' : '') + '</div>' +
-    '<div class="who"' + (role === 'manager' ? ' data-prof="' + esc(o.phone) + '" data-nm="' + esc(o.name) + '" title="ملف العميل"' : '') + '><i class="av">' + esc((o.name || '?').trim().charAt(0)) + '</i><span>' + esc(o.name) + '</span></div>' + flagHtml(o) + rxHtml(o) +
-    '<div class="ph"><a class="n" href="#" data-copy="' + esc(o.phone) + '" title="اضغط للنسخ">📋 ' + esc(o.phone) + '</a><a class="cl2" href="tel:' + esc(o.phone) + '" title="اتصال">📞</a>' + (o.phone2 ? '<a class="n" href="#" data-copy="' + esc(o.phone2) + '" title="اضغط للنسخ">📋 ' + esc(o.phone2) + '</a><a class="cl2" href="tel:' + esc(o.phone2) + '" title="اتصال">📞</a>' : '') + '<a class="wa" target="_blank" rel="noopener" href="' + waLink(o) + '">💬 ابعت تحديث للعميل</a></div>' +
-    '<div class="addr">📍 ' + esc(o.address) + '</div>' +
-    '<div class="items">' + o.items.map(i => '<div class="it"><span><span class="q">' + i.q + '×</span>' + esc(i.n) +
-        ((i.o && i.o.length) ? '<small>' + esc(i.o.join('، ')) + '</small>' : '') + (i.t ? '<small>📝 ' + esc(i.t) + '</small>' : '') + '</span><span>' + (i.p * i.q) + '</span></div>').join('') + '</div>' +
-    '<div class="sum"><div><span>المجموع</span><span>' + o.subtotal + '</span></div>' +
-      (o.discount ? '<div><span>🎟️ خصم' + (o.coupon ? ' (' + esc(o.coupon) + ')' : '') + '</span><span>− ' + o.discount + '</span></div>' : '') +
-      '<div><span>' + (o.type === 'pickup' ? 'استلام' : 'التوصيل') + '</span><span>' + (o.fee || 'بدون رسوم') + '</span></div>' +
-      '<div class="tot"><span>الإجمالي</span><span>' + o.total + ' ج.م</span></div><div><span>الدفع</span><span>' + (PAY[o.payment] || esc(o.payment)) + '</span></div></div>' +
-    (o.payment !== 'cash' ? '<div class="payst ' + (o.paid ? 'ok' : 'wait') + '">' + (o.paid ? '✅ تم استلام التحويل' : '⏳ مستني التحويل') + (o.payref ? ' · مرجع: <b dir="ltr">' + esc(o.payref) + '</b>' : '') + '</div>' : '') +
-    (o.notes ? '<div class="note">📝 ' + esc(o.notes) + '</div>' : '') +
-    (o.status === 'cancelled' ? (() => { const sc = cxSrc(o); return '<div class="rsn">❌ ' + (o.reason ? 'سبب الإلغاء: ' + esc(o.reason) : 'اتلغى من غير سبب مسجّل') + (sc ? ' · ألغاه: ' + esc(sc.t) : '') + '</div>'; })() : '') +
-    (o.type !== 'pickup' && o.lat != null && ACTIVE.includes(o.status) ? '<div class="note">📍 <a href="https://www.google.com/maps/dir/?api=1&destination=' + o.lat + ',' + o.lon + '" target="_blank" rel="noopener">لوكيشن العميل على الخريطة</a></div>' : '') +
-    (o.status === 'out' && o.type !== 'pickup' && drivers.length ? (() => { const dv = drivers.find(x => x.id === dasg[o.id]); return '<div class="note">🛵 الطيار: <b>' + (dv ? esc(dv.name) + ' ' + dDot(dv.id) : 'مش محدد (العميل مش شايف خريطة)') + '</b>' + (dv && dvSilent.some(e => e.os.some(x => x.id === o.id)) ? ' <span class="late">📡 بطّل يبعت موقع</span>' : '') + (dv ? (dack[o.id] ? ' <small style="color:#15803d">✅ استلم ' + new Date(dack[o.id]).toLocaleTimeString('ar-EG', {hour:'numeric', minute:'2-digit'}) + '</small>' : ' <small class="late">⏳ لسه ماأكدش الاستلام</small>') : '') + '</div>'; })() : '') +
-    '<div class="acts">' + (ns ? '<button class="btn main" data-act="set" data-st="' + ns[0] + '">' + ns[1] + '</button>' : '') +
-      flagBtns(o) + (o.payment !== 'cash' ? '<button class="btn ghost" data-act="paid" data-p="' + (o.paid ? 0 : 1) + '">' + (o.paid ? '↩︎ التحويل لسه ماوصلش' : '💰 تم استلام التحويل') + '</button>' : '') +
-      (o.status === 'out' && o.type !== 'pickup' && drivers.length ? '<button class="btn ghost" data-act="drv">🛵 غيّر الطيار</button>' + (dasg[o.id] ? '<button class="btn ghost" data-act="drvmap">🗺️ الخريطة</button><button class="btn ghost" data-act="drvwa">📲 ابعت للطيار</button>' : '') : '') +
-      '<button class="btn ghost" data-act="print">🖨️ طباعة</button>' +
-      (ACTIVE.includes(o.status) ? '<button class="btn danger" data-act="set" data-st="cancelled">إلغاء</button>' : '') +
-      (!ACTIVE.includes(o.status) && can('finished') ? '<button class="btn ghost" data-act="set" data-st="new">↩︎ رجّعه جديد</button>' : '') + '</div></article>';
+    '<header class="c-sec">' + head + '</header>' +
+    (al ? '<div class="c-sec c-al">' + al + '</div>' : '') +
+    '<section class="c-sec c-cust">' + who + contact + where + '</section>' +
+    '<section class="c-sec c-ord">' + items + sum + pay + notes + '</section>' +
+    (drv ? '<section class="c-sec">' + drv + '</section>' : '') +
+    '<footer class="c-sec">' + acts + '</footer></article>';
 }
 
 /* ═══ تغيير الحالة (فوري على الشاشة، والحفظ في الخلفية بالترتيب) ═══ */
@@ -3912,5 +3931,91 @@ html[data-theme="dark"] #app .bar #siteBtn.site-off{--bg:rgba(224,60,60,.18);--b
 html[data-theme="dark"] #app .bar #siteBtn.site-off:hover{color:#ffd9d9!important}
 @media(prefers-reduced-motion:reduce){#siteBtn .sdot{animation:none}}
 </style>
+<style id="rr-card-v4">
+/* ═════ كارت الطلب v4 — أقسام واضحة بترتيب ثابت: الراس ← التنبيهات ← العميل ← الطلب ← الطيار ← الأزرار ═════ */
+#grid .card{
+  --st:#9a918a;--tint:rgba(15,51,41,.055);--tint2:rgba(15,51,41,.1);
+  --ok:#0b7a52;--warn:#a85f00;--bad:#c62828;--vio:#6d3fd6;--blue:#2257d6;
+  padding:0 16px 16px!important;gap:0!important;overflow:hidden;
+}
+html[data-theme="dark"] #grid .card{--tint:rgba(212,175,55,.075);--tint2:rgba(212,175,55,.15);--ok:#5fd6a0;--warn:#f2b84b;--bad:#ff8f86;--vio:#c9aaff;--blue:#9dbcff}
+#grid .card.new{--st:#ef4444}#grid .card.confirmed{--st:#d99a00}#grid .card.preparing{--st:#f97316}
+#grid .card.out{--st:#3b82f6}#grid .card.delivered{--st:#22a06b}#grid .card.cancelled{--st:#8b8b8b}
+/* شريط لون الحالة فوق الكارت */
+#grid .card::before{content:"";display:block;height:5px;margin:0 -16px;background:var(--st)}
+/* الأقسام: فاصل خفيف بين كل قسم والتاني */
+#grid .card .c-sec{padding-top:14px;margin-top:14px;border-top:1px solid var(--line)}
+#grid .card>.c-sec:first-of-type{border-top:0;margin-top:0}
+/* ١) الراس */
+#grid .card .c-head{align-items:center}
+#grid .card .oid{font-size:1.3rem!important;letter-spacing:.3px}
+#grid .card .chip{background:color-mix(in srgb,var(--st) 17%,transparent)!important;color:var(--st)!important;border:1px solid color-mix(in srgb,var(--st) 45%,transparent);font-size:.82rem;padding:4px 13px!important}
+html[data-theme="dark"] #grid .card .chip{color:color-mix(in srgb,var(--st) 70%,#fff)!important}
+#grid .card .c-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:10px;font-size:.8rem;color:var(--mute)}
+#grid .card .c-tp{font-weight:800;border-radius:8px;padding:3px 10px;color:var(--ink);background:var(--tint2)}
+#grid .card .c-tp.pk{color:var(--vio);background:color-mix(in srgb,var(--vio) 14%,transparent)}
+#grid .card .c-tp.dl{color:var(--blue);background:color-mix(in srgb,var(--blue) 13%,transparent)}
+#grid .card .c-late{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)!important;border-radius:8px;padding:3px 10px;font-weight:900}
+#grid .card .c-tm{font-weight:700}
+/* ٢) التنبيهات: شكل واحد، اللون بس بيفرّق الخطورة */
+#grid .card .c-al{display:grid;gap:8px;border-top:0;margin-top:12px;padding-top:0}
+#grid .card .c-al>*{--sev:var(--warn);margin:0!important;border:0!important;border-inline-start:4px solid var(--sev)!important;border-radius:10px!important;padding:9px 12px!important;background:var(--tint)!important;color:var(--ink)!important;font-size:.85rem!important;font-weight:700!important;line-height:1.65;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+#grid .card .c-al .rx.un,#grid .card .c-al .rx.dup,#grid .card .c-al .flg.bl{--sev:var(--bad)}
+#grid .card .c-al .schb{--sev:var(--vio)}
+#grid .card .c-al .schb .cd{background:var(--vio);color:#fff}
+#grid .card .c-al .rxb{margin-inline-start:auto;border:1.5px solid var(--sev);color:var(--ink);background:transparent;border-radius:999px;padding:4px 14px;font-weight:800;min-height:32px}
+/* ٣) العميل */
+#grid .card .c-who{display:flex;align-items:center;gap:10px;font-size:1.08rem;font-weight:900}
+#grid .card .c-contact{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#grid .card .c-ph{display:flex;flex:1 1 150px;min-width:0;border-radius:10px;overflow:hidden;background:var(--tint)}
+#grid .card .c-num{flex:1;min-width:0;direction:ltr;text-align:center;font:800 1rem 'Tajawal',sans-serif;letter-spacing:.4px;padding:8px 6px;color:var(--ink)!important;text-decoration:none;cursor:copy}
+#grid .card .c-call{display:grid;place-items:center;width:42px;text-decoration:none;background:var(--tint2);border-inline-start:1px solid var(--line)}
+#grid .card .c-wa{flex:1 1 100%;text-align:center;text-decoration:none;font-weight:800;font-size:.86rem;padding:8px 10px;border-radius:10px;border:1.5px solid #25D366;color:#169b4a;background:rgba(37,211,102,.1)}
+html[data-theme="dark"] #grid .card .c-wa{color:#5fe39a}
+#grid .card .c-addr{margin-top:10px;border-radius:10px;background:var(--tint);padding:9px 12px;font-size:.92rem;line-height:1.75}
+#grid .card .c-map{display:inline-block;margin-top:6px;font-weight:800;font-size:.84rem;color:var(--blue);text-decoration:underline;text-underline-offset:3px}
+/* ٤) الطلب */
+#grid .card .c-items{display:grid;gap:10px}
+#grid .card .c-it{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start}
+#grid .card .c-it .q{min-width:34px;text-align:center;font:900 .95rem 'Tajawal',sans-serif;border-radius:8px;padding:2px 6px;background:var(--tint2);color:var(--ink)}
+#grid .card .c-it .n b{display:block;font-size:.98rem;font-weight:800;line-height:1.5}
+#grid .card .c-it .n small{display:block;color:var(--mute);font-size:.8rem;line-height:1.55;margin-top:1px}
+#grid .card .c-it .p{font:800 .95rem 'Tajawal',sans-serif;font-variant-numeric:tabular-nums}
+#grid .card .c-sum{display:grid;gap:4px;margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);font-size:.86rem;color:var(--mute)}
+#grid .card .c-sum>div{display:flex;justify-content:space-between}
+#grid .card .c-sum .dsc{color:var(--ok);font-weight:700}
+#grid .card .c-total{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--tint2)}
+#grid .card .c-total small{display:block;font-size:.76rem;color:var(--mute);font-weight:700}
+#grid .card .c-total strong{font:900 1.45rem/1.15 'Tajawal',sans-serif}
+#grid .card .c-pm{font-size:.82rem;font-weight:800;border-radius:999px;padding:5px 12px;white-space:nowrap}
+#grid .card .c-pm.cash{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+#grid .card .c-pm.online{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+#grid .card .c-payst{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;padding:8px 12px;border-radius:10px;font-size:.85rem;font-weight:800;border:1px solid}
+#grid .card .c-payst.ok{color:var(--ok);background:color-mix(in srgb,var(--ok) 10%,transparent);border-color:color-mix(in srgb,var(--ok) 40%,transparent)}
+#grid .card .c-payst.wait{color:var(--warn);background:color-mix(in srgb,var(--warn) 10%,transparent);border-color:color-mix(in srgb,var(--warn) 45%,transparent)}
+#grid .card .c-payst .btn{min-height:34px!important;padding:5px 12px!important;font-size:.8rem!important}
+#grid .card .c-note{display:grid;gap:2px;margin-top:10px;border-radius:10px;border:0;border-inline-start:4px solid var(--warn);font-size:.88rem;line-height:1.65}
+#grid .card .c-note b{font-size:.74rem;color:var(--mute);font-weight:800}
+/* ٥) الطيار */
+#grid .card .c-drv{border-radius:12px;background:var(--tint);padding:10px 12px;display:grid;gap:8px;font-size:.88rem}
+#grid .card .c-drv .ok{color:var(--ok);font-weight:800}
+#grid .card .c-drv .late{color:var(--warn);font-weight:800}
+#grid .card .c-drv .da{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:6px}
+/* ٦) الأزرار */
+#grid .card .acts{display:grid;gap:8px}
+#grid .card .acts .btn{min-width:0;margin:0;justify-content:center}
+#grid .card .acts>.btn.main{width:100%;min-height:54px!important;font-size:1.08rem!important;font-weight:900!important;border-radius:14px!important}
+#grid .card .acts-2,#grid .card .c-drv .da{align-items:stretch}
+#grid .card .acts-2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#grid .card .acts-2 .btn,#grid .card .c-drv .da .btn{min-height:42px!important;padding:6px 8px!important;font-size:.82rem!important;line-height:1.3;white-space:normal}
+#grid .card .acts-end{display:flex;justify-content:flex-end;gap:8px;margin-top:6px;padding-top:10px;border-top:1px dashed var(--line)}
+#grid .card .acts-end .btn{min-height:36px!important;padding:5px 16px!important;font-size:.82rem!important;font-weight:700!important}
+/* كروت منتهية / ملغية: أهدى */
+#grid .card.delivered,#grid .card.cancelled{opacity:.92}
+/* موبايل */
+@media(max-width:560px){#grid .card{padding:0 14px 14px!important}#grid .card::before{margin:0 -14px}#grid .card .acts>.btn.main{min-height:58px!important}}
+@media(prefers-reduced-motion:reduce){#grid .card{transition:none!important}}
+</style>
+
 </body>
 </html>
