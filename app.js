@@ -150,46 +150,46 @@ try {
         { key: 'combo',  title: '🔥 كومبو' }
     ];
     const EXTRAS = [
-        { id:'strips',       group:'meat',   name:'قطعة استربس',    en:'Strips Piece',     price:35, emoji:'🍗', img:'images/NgmmHJ3z-image.webp' },
-        { id:'zinger',       group:'meat',   name:'قطعة زينجر',     en:'Zinger Piece',     price:55, emoji:'🍗', img:'images/My6D5s22-image.webp' },
-        { id:'chicken',      group:'meat',   name:'قطعة دجاج',      en:'Chicken Piece',    price:65, emoji:'🍗', img:'images/ZzXg9KkX-image.webp' },
-        { id:'burger',       group:'meat',   name:'قطعة برجر',      en:'Burger Piece',     price:55, emoji:'🥩', img:'images/5xRM244V-image.webp' },
-        { id:'beefbacon',    group:'meat',   name:'بيف بيكون',      en:'Beef Bacon',       price:25, emoji:'🥓', img:'images/PZdQm9jw-image.webp' },
-        { id:'smokedturkey', group:'meat',   name:'تركي مدخن',      en:'Smoked Turkey',    price:20, emoji:'🦃', img:'images/4g0SJMSd-image.webp' },
-        { id:'roastbeef',    group:'meat',   name:'روست بيف',       en:'Roast Beef',       price:20, emoji:'🥩', img:'images/C5zK0hhW-image.webp' },
+        { id:'strips',       group:'meat',   name:'قطعة استربس',    en:'Strips Piece',     price:35, emoji:'🍗', img:'https://i.ibb.co/NgmmHJ3z/image.jpg' },
+        { id:'zinger',       group:'meat',   name:'قطعة زينجر',     en:'Zinger Piece',     price:55, emoji:'🍗', img:'https://i.ibb.co/My6D5s22/image.jpg' },
+        { id:'chicken',      group:'meat',   name:'قطعة دجاج',      en:'Chicken Piece',    price:65, emoji:'🍗', img:'https://i.ibb.co/ZzXg9KkX/image.jpg' },
+        { id:'burger',       group:'meat',   name:'قطعة برجر',      en:'Burger Piece',     price:55, emoji:'🥩', img:'https://i.ibb.co/5xRM244V/image.jpg' },
+        { id:'beefbacon',    group:'meat',   name:'بيف بيكون',      en:'Beef Bacon',       price:25, emoji:'🥓', img:'https://i.ibb.co/PZdQm9jw/image.png' },
+        { id:'smokedturkey', group:'meat',   name:'تركي مدخن',      en:'Smoked Turkey',    price:20, emoji:'🦃', img:'https://i.ibb.co/4g0SJMSd/image.png' },
+        { id:'roastbeef',    group:'meat',   name:'روست بيف',       en:'Roast Beef',       price:20, emoji:'🥩', img:'https://i.ibb.co/C5zK0hhW/image.png' },
 
-        { id:'cheese',       group:'cheese', name:'جبنة أمريكي',    en:'American Cheese',  price:10, emoji:'🧀', img:'images/0Vf0c1vr-image.webp' },
-        { id:'mozzarella',   group:'cheese', name:'قطعة موتزاريلا', en:'Mozzarella Piece', price:15, emoji:'🧀', img:'images/HxXpCHnt-5.webp' },
-        { id:'cheddar',      group:'cheese', name:'قطعة شيدر',      en:'Cheddar Piece',    price:15, emoji:'🧀', img:'images/4ywRJ3gz-5.webp' },
-        { id:'mushroom',     group:'cheese', name:'مشروم',          en:'Mushroom',         price:20, emoji:'🍄', img:'images/0jp3zbP9-image.webp' },
-        { id:'jalapeno',     group:'cheese', name:'هالبينو',        en:'Jalapeno',         price:10, emoji:'🌶️', img:'images/q3WCv2CN-jalipino.webp' },
-        { id:'pickles',      group:'cheese', name:'خيار مخلل',      en:'Pickles',          price:10, emoji:'🥒', img:'images/B27tHnLV-picles.webp' },
+        { id:'cheese',       group:'cheese', name:'جبنة أمريكي',    en:'American Cheese',  price:10, emoji:'🧀', img:'https://i.ibb.co/0Vf0c1vr/image.png' },
+        { id:'mozzarella',   group:'cheese', name:'قطعة موتزاريلا', en:'Mozzarella Piece', price:15, emoji:'🧀', img:'https://i.postimg.cc/HxXpCHnt/5.jpg' },
+        { id:'cheddar',      group:'cheese', name:'قطعة شيدر',      en:'Cheddar Piece',    price:15, emoji:'🧀', img:'https://i.postimg.cc/4ywRJ3gz/5.jpg' },
+        { id:'mushroom',     group:'cheese', name:'مشروم',          en:'Mushroom',         price:20, emoji:'🍄', img:'https://i.ibb.co/0jp3zbP9/image.png' },
+        { id:'jalapeno',     group:'cheese', name:'هالبينو',        en:'Jalapeno',         price:10, emoji:'🌶️', img:'https://i.ibb.co/q3WCv2CN/jalipino.jpg' },
+        { id:'pickles',      group:'cheese', name:'خيار مخلل',      en:'Pickles',          price:10, emoji:'🥒', img:'https://i.ibb.co/B27tHnLV/picles.png' },
 
-        { id:'bun',          group:'bread',  name:'خبز كايزر',      en:'Bun',              price:5,  emoji:'🍞', img:'images/hR7dVyN5-image.webp' },
-        { id:'supreme',      group:'bread',  name:'خبز سوبريم',     en:'Supreme Bread',    price:15, emoji:'🥖', img:'images/rfQZ3fQf-image.webp' },
-        { id:'brioche',      group:'bread',  name:'خبز بريوش',      en:'Brioche Bread',    price:15, emoji:'🍞', img:'images/m5DKp2wT-images.webp' },
-        { id:'tortilla',     group:'bread',  name:'خبز تورتيلا',    en:'Tortilla Bread',   price:15, emoji:'🫓', img:'images/fz3jNJjK-image.webp' },
+        { id:'bun',          group:'bread',  name:'خبز كايزر',      en:'Bun',              price:5,  emoji:'🍞', img:'https://i.ibb.co/hR7dVyN5/image.jpg' },
+        { id:'supreme',      group:'bread',  name:'خبز سوبريم',     en:'Supreme Bread',    price:15, emoji:'🥖', img:'https://i.ibb.co/rfQZ3fQf/image.png' },
+        { id:'brioche',      group:'bread',  name:'خبز بريوش',      en:'Brioche Bread',    price:15, emoji:'🍞', img:'https://i.ibb.co/m5DKp2wT/images.jpg' },
+        { id:'tortilla',     group:'bread',  name:'خبز تورتيلا',    en:'Tortilla Bread',   price:15, emoji:'🫓', img:'https://i.ibb.co/fz3jNJjK/image.jpg' },
 
-        { id:'combo',        group:'combo',  name:'كومبو (بطاطس + مشروب)', en:'Combo',     price:50, emoji:'🍟', img:'images/gBfWM1B-combo.webp' }
+        { id:'combo',        group:'combo',  name:'كومبو (بطاطس + مشروب)', en:'Combo',     price:50, emoji:'🍟', img:'https://i.ibb.co/gBfWM1B/Combo.png' }
     ];
     const getExtra = id => EXTRAS.find(e => e.id === id);
 
     /* ═══ الصوصات — hot:true = سبايسي. ضع رابط الصورة في img (لو فاضي بيظهر الإيموجي) ═══ */
     const SAUCES = [
-        { name:'رانش كب',            en:'Ranch Cup',            price:20, hot:false, img:'images/6JWXhXkT-ransh.webp' },
-        { name:'مايونيز كب',         en:'Mayonnaise Cup',       price:25, hot:false, img:'images/Sw473tFD-image.webp' },
-        { name:'بيبر مايونيز كب',    en:'Pepper Mayonnaise Cup',price:25, hot:false, img:'images/WvCM8hTp-image.webp' },
-        { name:'ريد روستر صوص',      en:'Redrooster Sauce',     price:30, hot:false, img:'images/SDRwZhvr-image.webp' },
-        { name:'باربكيو صوص',        en:'Barbecue Sauce',       price:20, hot:false, img:'images/21bWFJJn-image.webp' },
-        { name:'تومية',              en:'Tomia',                price:15, hot:false, img:'images/wZYNK0hj-image.webp' },
-        { name:'تكساس كب',           en:'Texas Cup',            price:25, hot:false, img:'images/4wbRHXdF-image.webp' },
-        { name:'ثاوزند أيلاند',      en:'Thousand Island',      price:20, hot:false, img:'images/FbSQppY7-image.webp' },
+        { name:'رانش كب',            en:'Ranch Cup',            price:20, hot:false, img:'https://i.ibb.co/6JWXhXkT/ransh.png' },
+        { name:'مايونيز كب',         en:'Mayonnaise Cup',       price:25, hot:false, img:'https://i.ibb.co/Sw473tFD/image.jpg' },
+        { name:'بيبر مايونيز كب',    en:'Pepper Mayonnaise Cup',price:25, hot:false, img:'https://i.ibb.co/WvCM8hTp/image.png' },
+        { name:'ريد روستر صوص',      en:'Redrooster Sauce',     price:30, hot:false, img:'https://i.ibb.co/SDRwZhvr/image.png' },
+        { name:'باربكيو صوص',        en:'Barbecue Sauce',       price:20, hot:false, img:'https://i.ibb.co/21bWFJJn/image.png' },
+        { name:'تومية',              en:'Tomia',                price:15, hot:false, img:'https://i.ibb.co/wZYNK0hj/image.jpg' },
+        { name:'تكساس كب',           en:'Texas Cup',            price:25, hot:false, img:'https://i.ibb.co/4wbRHXdF/image.jpg' },
+        { name:'ثاوزند أيلاند',      en:'Thousand Island',      price:20, hot:false, img:'https://i.ibb.co/FbSQppY7/image.jpg' },
         { name:'مانجو صوص',          en:'Mango Sauce',          price:25, hot:true, img:'', off:false },   // off:true = غير متاح حاليًا (مخفي) — شيل off أو خليه false لإرجاعه
 
         { name:'شيلي مايونيز كب',    en:'Chili Mayonnaise Cup', price:25, hot:true,  img:'' },
         { name:'تايجر كب',           en:'Tiger Cup',            price:20, hot:true,  img:'' },
-        { name:'سويت تشيلي',         en:'Sweet Chili',          price:20, hot:true,  img:'images/0y1QbFhD-image.webp' },
-        { name:'ديناميت صوص',        en:'Dynamite Sauce',       price:25, hot:true,  img:'images/Ps9FLRgS-image.webp' }
+        { name:'سويت تشيلي',         en:'Sweet Chili',          price:20, hot:true,  img:'https://i.ibb.co/0y1QbFhD/image.png' },
+        { name:'ديناميت صوص',        en:'Dynamite Sauce',       price:25, hot:true,  img:'https://i.ibb.co/Ps9FLRgS/image.png' }
     ];
     // أقسام مفيهاش اختيار "حار/عادي"
     const NO_SPICE_SECTIONS = ['extras', 'sauces', 'drinks', 'appetizers', 'beef-sandwiches', 'kids-meals'];
@@ -216,7 +216,7 @@ try {
         .replace(/\s+/g, ' ').trim();
 
     // أصناف بيف داخل أقسام تانية (بالاسم)
-    const NO_SPICE_NAMES = ['كومبو الروقان', 'عرض الفسحة 3', 'بوكس زنجر سوبريم'].map(s => norm(s));
+    const NO_SPICE_NAMES = ['كومبو الروقان', 'عرض الفسحة 3'].map(s => norm(s));
     let cart = LS.get('rr_cart', []);
     let coupon = null; // { code, def }
 
@@ -258,7 +258,6 @@ try {
         'عرض الروقان 3':    [{ title: 'التويستر', options: TWISTER }],
         'عرض الروقان 5':    [{ title: 'التويستر', options: TWISTER }, { title: 'السوبريم', options: SUPREME }],
         'دابل راب':         [{ title: 'الراب الأول', options: TWISTER }, { title: 'الراب التاني', options: TWISTER }],
-        'بوكس زنجر سوبريم': [{ title: 'الساندوتش الأول', options: SUPREME }, { title: 'الساندوتش التاني', options: SUPREME }],
         'عرض اللانش بوكس 1': [{ title: 'التويستر', options: TWISTER }],
                 'عرض الفسحة 2':     [
             { title: 'ساندوتش التشيكن', options: CHICKEN },
@@ -1587,12 +1586,14 @@ try {
       el.classList.add('rr-rv'); el.style.transitionDelay=((i%6)*45)+'ms'; io.observe(el);
     });
     $$('img.card-img',root).forEach(function(im){
+      if(im.dataset.ldw) return; im.dataset.ldw=1;   /* مرة واحدة بس لكل صورة (كان بيتكرر ويكدّس listeners) */
       if(im.complete&&im.naturalWidth) im.classList.add('ld');
-      else {im.addEventListener('load',function(){im.classList.add('ld')}); im.addEventListener('error',function(){im.classList.add('ld')});}
+      else {im.addEventListener('load',function(){im.classList.add('ld')},{once:true}); im.addEventListener('error',function(){im.classList.add('ld')},{once:true});}
     });
   }
   watch(document);
-  var wt; new MutationObserver(function(){ clearTimeout(wt); wt=setTimeout(function(){ watch(document) },200); }).observe(document.body,{childList:true,subtree:true});
+  var wt; window.rrAddedMatch=function(ms,sel){ for(var i=0;i<ms.length;i++){ var a=ms[i].addedNodes; for(var j=0;j<a.length;j++){ var x=a[j]; if(x.nodeType===1&&(x.matches(sel)||x.querySelector(sel))) return true; } } return false; };
+  new MutationObserver(function(ms){ if(!rrAddedMatch(ms,'.card,.cat-card,.siniya-card,img.card-img')) return; clearTimeout(wt); wt=setTimeout(function(){ watch(document) },200); }).observe(document.body,{childList:true,subtree:true});
   /* شريط التنقل السفلي */
   var tabs=$('#rrTabs');
   tabs.addEventListener('click',function(e){
@@ -1661,7 +1662,7 @@ try {
     });
   }
   save(); decorate();
-  new MutationObserver(function(){ clearTimeout(decorate.t); decorate.t=setTimeout(decorate,120); }).observe(document.body,{childList:true,subtree:true});
+  new MutationObserver(function(ms){ if(!rrAddedMatch(ms,'.card,.cat-card,.siniya-card,.siniya-featured,.school-featured,.zsb-banner,.power-deal-banner,[data-cart]')) return; clearTimeout(decorate.t); decorate.t=setTimeout(decorate,120); }).observe(document.body,{childList:true,subtree:true});
 })();
 } catch (e) { console.error("[app.js جزء 7]", e); }
 
@@ -1826,7 +1827,7 @@ try {
   var bar=document.getElementById('rrCartBar'), n=document.getElementById('rrCbN'), tt=document.getElementById('rrCbT');
   function upd(){ var c=[]; try{ c=JSON.parse(localStorage.getItem('rr_cart')||'[]') }catch(e){}
     var q=0,s=0; c.forEach(function(i){ q+=i.qty||0; s+=(i.price||0)*(i.qty||0) });
-    n.textContent=q; tt.textContent=s+' ج.م'; bar.classList.toggle('show',q>0); }
+    var qs=String(q), ts=s+' ج.م'; if(n.textContent!==qs) n.textContent=qs; if(tt.textContent!==ts) tt.textContent=ts; bar.classList.toggle('show',q>0); }
   bar.onclick=function(){ var f=document.querySelector('.cart-fab')||document.querySelector('#rrTabs [data-t=cart]'); if(f) f.click(); };
   upd(); setInterval(upd,900); window.addEventListener('storage',upd);
 })();
@@ -1985,7 +1986,7 @@ try {
   label.home='الرئيسية';
   var MORE={home:'home',about:'info',branches:'pin',notes:'note'};
   function thumb(id){
-    var IMG={extras:'images/gBfWM1B-combo.webp',sauces:'images/6JWXhXkT-ransh.webp',drinks:'images/PssjBFrY-image.webp',about:((document.querySelector('.logo-wrap img')||{}).src||'')};
+    var IMG={extras:'https://i.ibb.co/gBfWM1B/Combo.png',sauces:'https://i.ibb.co/6JWXhXkT/ransh.png',drinks:'https://i.ibb.co/PssjBFrY/image.webp',about:((document.querySelector('.logo-wrap img')||{}).src||'')};
     if(IMG[id]) return '<img src="'+IMG[id]+'" alt="" loading="lazy">';
     var im=document.querySelector('.cat-card[onclick*="\''+id+'\'"] img'); if(im) return '<img src="'+im.getAttribute('src')+'" alt="" loading="lazy">';
     return svg(IC[MORE[id]||'dish']);
@@ -2556,7 +2557,7 @@ try {
   var map={home:'home',menu:'menu',fav:'heart',cart:'bag',pts:'user'};
   [].forEach.call(tabs.querySelectorAll('button'),function(b){ var k=map[b.dataset.t], s=b.querySelector('span'); if(k&&s) s.innerHTML=svg(IC[k]); });
   /* عدّاد المفضلة */
-  function fn(){ var bar=document.getElementById('rrFavBar'), n=bar?(parseInt(bar.dataset.n)||((bar.textContent.match(/\d+/)||[0])[0]|0)):0; fb.textContent=n; fb.style.display=n?'flex':'none'; }
+  function fn(){ var bar=document.getElementById('rrFavBar'), n=bar?(parseInt(bar.dataset.n)||((bar.textContent.match(/\d+/)||[0])[0]|0)):0; var ns=String(n); if(fb.textContent!==ns) fb.textContent=ns; fb.style.display=n?'flex':'none'; }
   fn(); setInterval(fn,1200);
   /* القائمة: صف "تواصل معنا" (بديل تاب اتصل) */
   var mb=document.querySelector('#mobileNav .mn-body');
@@ -2909,7 +2910,7 @@ try {
     anchor.parentNode.insertBefore(sec, anchor.nextSibling);
   }
   var tries = 0, iv = setInterval(function(){
-    tries++; if(tries > 40){ clearInterval(iv); return; }
+    tries++; if(tries > 120){ clearInterval(iv); return; }
     if(!window.RR_CFG) return;
     if(!(RR_CFG.rev && RR_CFG.rev.on)){ clearInterval(iv); return; }
     if(!document.querySelector('.pro-loyal')) return;
