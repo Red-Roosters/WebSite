@@ -3764,3 +3764,33 @@ html[data-theme="dark"] .rv-card .rv-ft,html[data-theme="dark"] .rr-rev .rv-sum 
 html[data-theme="dark"] .rr-rev .rv-sum b{color:#F0CF6B!important}
 html[data-theme="dark"] .rv-stars i,html[data-theme="dark"] .rv-st i{color:rgba(212,175,55,.25)}
 html[data-theme="dark"] .rv-stars i.on,html[data-theme="dark"] .rv-st i.on{color:#F0CF6B}
+
+/* ══ رأس السنة ══ */
+nav button.ny-badge,.mobile-nav button.ny-badge,.btn.ny-badge{background:#0f5c3a!important;color:#fff!important}
+.cat-card.ny-cat{border:2px solid #d4a53a}
+.ny-wrap{position:relative;overflow:hidden;border-radius:28px;padding:48px 18px 28px;background:radial-gradient(circle at 50% 0,#a3141f,#5c0a14 45%,#0d2a22);color:#fff;text-align:center}
+.ny-lights{position:absolute;top:0;left:0;right:0;height:26px;border-top:2px solid #2f6b45;background:radial-gradient(circle at 12px 9px,#ffd34d 5px,transparent 6px) 0 0/72px 26px,radial-gradient(circle at 36px 13px,#ff5a5a 5px,transparent 6px) 0 0/72px 26px,radial-gradient(circle at 60px 9px,#63e6a1 5px,transparent 6px) 0 0/72px 26px;animation:nyBlink 1.6s ease-in-out infinite alternate}
+.ny-head h2{font-family:"Tajawal",sans-serif;font-size:clamp(2.2rem,7vw,3.6rem);font-weight:900;color:#ffe08a!important}
+.ny-head p{font-size:1.15rem;font-weight:700;margin:6px auto 16px;color:#fff!important}
+.ny-date{display:inline-block;padding:9px 22px;border-radius:50px;background:#fff;color:#8c0f1a;font-weight:900}
+.ny-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:42px 22px;margin:48px 0 24px}
+.ny-gift{position:relative;width:min(300px,100%);background:#fff8ec;border:3px solid #d4a53a;border-radius:20px;box-shadow:0 18px 34px rgba(0,0,0,.35)}
+.ny-bow{position:absolute;top:-30px;left:50%;transform:translateX(-50%);font-size:2.8rem;line-height:1;z-index:1}
+.ny-pic{padding:10px 10px 0;background:repeating-linear-gradient(45deg,#c1121f 0 12px,#fff8ec 12px 24px);border-radius:17px 17px 0 0}
+.ny-pic img{display:block;width:100%;height:auto;border-radius:12px 12px 0 0}
+.ny-soon{background:linear-gradient(90deg,#d4a53a,#ffe08a,#d4a53a);color:#4a0a10;font-weight:900;font-size:1.15rem;padding:8px}
+.ny-body{padding:14px 14px 18px}
+.ny-body h3{color:#a3141f!important;font-size:1.5rem;font-weight:900}
+.ny-body p{color:#2b1408!important;font-weight:700;min-height:3.2em}
+.ny-price{display:inline-block;background:#0f5c3a;color:#fff;border-radius:50px;padding:6px 22px;font-size:1.3rem;font-weight:900}
+.ny-note{font-weight:700;color:#fff!important}
+.ny-teaser{background:linear-gradient(135deg,#8c0f1a,#0f5c3a);color:#fff;text-align:center;border-radius:28px;padding:28px 18px;margin-bottom:28px}
+.ny-teaser h3{font-size:2rem;font-weight:900;color:#ffe08a!important}
+.ny-teaser p{color:#fff!important;margin-bottom:12px}
+.ny-teaser button{background:#fff;color:#8c0f1a;border:0;border-radius:50px;padding:10px 26px;font:900 1rem "Tajawal",sans-serif;cursor:pointer}
+.ny-snow{display:none;position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:900}
+body:has(#new-year.active) .ny-snow{display:block}
+.ny-snow i{position:absolute;top:-30px;font-style:normal;color:#fff;text-shadow:0 0 4px #7fb6e8;animation:nyFall linear infinite}
+@keyframes nyFall{to{transform:translate(40px,110vh) rotate(360deg)}}
+@keyframes nyBlink{to{opacity:.55}}
+@media (prefers-reduced-motion:reduce){.ny-snow{display:none!important}.ny-lights{animation:none}}

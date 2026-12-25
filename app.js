@@ -1979,7 +1979,7 @@ try {
     note:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M9 13h7M9 17h5"/>',
     dish:'<path d="M4 15h16"/><path d="M5 15a7 7 0 0114 0"/><path d="M3 19h18"/><path d="M12 6V4"/>',
     chev:'<path d="M9 5l7 7-7 7"/>'};
-  var GROUPS=[['',['home']],['العروض والجديد',['back-to-school','new-items','siniya','offers','nashville']],
+  var GROUPS=[['',['home']],['العروض والجديد',['new-year','new-items','siniya','offers','nashville']],
     ['المنيو',['beef-sandwiches','chicken-sandwiches','twister-supreme','individual-meals','family-meals','kids-meals','appetizers','extras','sauces','drinks']],
     ['المزيد',['about','branches','notes']]];
   var label={};
@@ -2938,3 +2938,5 @@ try {
   }
   [6000, 20000, 50000].forEach(function(ms){ setTimeout(showRate, ms); });
 })();
+/* ══ تلج رأس السنة ══ */
+(function(){var s=document.querySelector('.ny-snow');if(!s)return;for(var i=0;i<45;i++){var f=document.createElement('i');f.textContent=i%4?'•':'❄';var d=7+Math.random()*9;f.style.cssText='left:'+Math.random()*100+'%;font-size:'+(10+Math.random()*16)+'px;animation-duration:'+d+'s;animation-delay:-'+Math.random()*d+'s';s.appendChild(f);}})();

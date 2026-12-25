@@ -19,7 +19,7 @@
 <meta name="twitter:title" content="موقع ريد روستر 🐓">
     <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Tajawal:wght@400;700;900&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Tajawal:wght@400;700;900&display=swap"></noscript>
     <script>try{if(localStorage.getItem('rr_site_theme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
-<link rel="stylesheet" href="style.css?v=ed1">
+<link rel="stylesheet" href="style.css?v=ny31">
 
 <meta name="description" content="ريد روستر – أروق ديك في مصر. اطلب أونلاين: دجاج مقرمش، ناشڤيل، برجر، ساندوتشات، صواني ووجبات عائلية وعروض حصرية. فرع فيصل المريوطية.">
 <meta name="robots" content="index,follow">
@@ -54,7 +54,7 @@
         <nav>
             <ul id="nav-list">
                 <li><button onclick="showSection('home')" class="active">الرئيسية</button></li>
-                <li><button onclick="showSection('back-to-school')" class="school-badge">🎒 Back to School</button></li>
+                <li><button onclick="showSection('new-year')" class="ny-badge">🎄 رأس السنة</button></li>
                 <li><button onclick="showSection('new-items')" class="new-badge">✨ جديد</button></li>
                 <li><button onclick="showSection('siniya')" class="siniya-badge">🥘 صواني ريد روستر</button></li>
                 <li><button onclick="showSection('offers')">العروض 🎉</button></li>
@@ -84,7 +84,7 @@
 <div class="mobile-nav" id="mobileNav" onclick="closeMobileNav()">
     <div class="mobile-nav-inner" onclick="event.stopPropagation()">
         <button onclick="showSection('home'); closeMobileNav()">🏠 الرئيسية</button>
-        <button class="school-badge" onclick="showSection('back-to-school'); closeMobileNav()">🎒 عروض Back to School</button>
+        <button class="ny-badge" onclick="showSection('new-year'); closeMobileNav()">🎄 هدايا رأس السنة</button>
         <button class="new-badge" onclick="showSection('new-items'); closeMobileNav()">✨ جديد ريد روستر</button>
         <button class="siniya-badge" onclick="showSection('siniya'); closeMobileNav()">🥘 صواني ريد روستر</button>
         <button onclick="showSection('offers'); closeMobileNav()">🎉 العروض الحصرية</button>
@@ -130,7 +130,7 @@
                 <h1>أروق ديك<br>في مصر 🐓</h1>
                 <p>ساندوتشات وبرجر ووجبات بجودة لا مثيل لها وبأسعار تنافسية</p>
                 <div class="hero-cta-group">
-                    <button class="btn btn-school" onclick="showSection('back-to-school')">🎒 عروض المدارس</button>
+                    <button class="btn ny-badge" onclick="showSection('new-year')">🎁 هدايا رأس السنة</button>
                     <button class="btn btn-siniya" onclick="showSection('siniya')">🥘 صواني ريد روستر</button>
                     <button class="btn btn-new" onclick="showSection('new-items')">✨ الجديد عندنا</button>
                     <button type="button" class="btn btn-primary" onclick="showSection('offers')">🎉 شوف العروض</button>
@@ -143,10 +143,10 @@
         </div>
 
         <div class="category-grid">
-            <div class="cat-card school-cat" onclick="showSection('back-to-school')">
-                <span class="cat-icon has-img" style="--img:url('https://i.postimg.cc/L66sgZwC/lunch-1.jpg')"><img src="https://i.postimg.cc/L66sgZwC/lunch-1.jpg" alt="" loading="lazy"></span>
-                <h3>Back to School</h3>
-                <p>عروض 99 و 299 جنيه</p>
+            <div class="cat-card ny-cat" onclick="showSection('new-year')">
+                <span class="cat-icon has-img" style="--img:url('img/gift-1.jpg')"><img src="img/gift-1.jpg" alt="" loading="lazy"></span>
+                <h3>هدايا رأس السنة</h3>
+                <p>قريباً يوم 31 🎁</p>
             </div>
             <div class="cat-card siniya-cat" onclick="showSection('siniya')">
                 <span class="cat-icon has-img" style="--img:url('https://i.postimg.cc/fyY36wyv/hflt-1.jpg')"><img src="https://i.postimg.cc/fyY36wyv/hflt-1.jpg" alt="" loading="lazy"></span>
@@ -214,172 +214,49 @@
         </div>
     </section>
 
-    <!-- 🎒 BACK TO SCHOOL -->
-    <section id="back-to-school" class="section">
-        <h2 class="section-title">🎒 Back to School</h2>
-
-        <div class="school-banner">
-            <div class="school-banner-inner">
-                <h2>Back to School… وهنبدأها بعروض تفرّحك! 🔥</h2>
-                <p>رجوع المدارس محتاج أكلة تظبط المود 😋🍗 حضّرنا لك عروض الـ99 جنيه وعروض الـ299 جنيه</p>
-                <div class="school-chips">
-                    <span class="school-chip">عروض الـ 99 جنيه</span>
-                    <span class="school-chip alt">عروض الـ 299 جنيه</span>
-                </div>
+    <!-- 🎄 NEW YEAR GIFTS -->
+    <section id="new-year" class="section">
+        <h2 class="section-title">🎄 عروض رأس السنة</h2>
+        <div class="ny-wrap">
+            <div class="ny-lights" aria-hidden="true"></div>
+            <div class="ny-head">
+                <h2>دي مش عروض!</h2>
+                <p>دي هدايا ريد روستر للسنة الجديدة بأسعار مش هتتكرر 🔥😍</p>
+                <span class="ny-date">🎅 قريباً يوم الخميس 31 ديسمبر</span>
             </div>
-        </div>
-
-<p class="offer-section-title school-offer-title">💥 عروض الـ 99 جنيه</p>
-<div class="school-featured-list">
-
-    <div class="school-featured">
-        <div class="school-featured-img-wrap">
-            <div class="school-featured-badge">🎒 Back to School</div>
-            <img class="school-featured-img" src="https://i.postimg.cc/L66sgZwC/lunch-1.jpg" alt="عرض اللانش بوكس ١" loading="lazy">
-        </div>
-        <div class="school-featured-body">
-            <div class="school-featured-name">عرض اللانش بوكس ١</div>
-            <span class="school-featured-name-en">Lunch Box 1</span>
-            <hr class="school-featured-divider">
-            <div class="school-featured-title">محتوى العرض</div>
-            <ul class="school-featured-includes">
-                <li>🌯 ساندوتش تويستر</li>
-                <li>🍗 قطعة دجاج</li>
-                <li>🍟 بطاطس صغير</li>
-            </ul>
-            <div class="card-footer">
-                <span class="price-badge school">99 LE</span>
-                <a class="school-cta" href="https://wa.me/201023278000?text=عايز%20أطلب%20عرض%20اللانش%20بوكس%201" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><use href="#wa-icon"/></svg> اطلب الآن</a>
+            <div class="ny-grid">
+            <article class="ny-gift">
+                <span class="ny-bow" aria-hidden="true">🎀</span>
+                <div class="ny-pic"><img src="img/gift-1.jpg" alt="هدية 1: 3 قطع دجاج (2 فخد + 1 دبوس) + خبز بـ 99 جنيه" loading="lazy" width="800" height="1000"></div>
+                <div class="ny-soon">⏳ قريباً يوم 31</div>
+                <div class="ny-body"><h3>هدية 1 🎁</h3><p>3 قطع دجاج (2 فخد + 1 دبوس) + خبز</p><div class="ny-price">بـ 99 جنيه</div></div>
+            </article>
+            <article class="ny-gift">
+                <span class="ny-bow" aria-hidden="true">🎀</span>
+                <div class="ny-pic"><img src="img/gift-2.jpg" alt="هدية 2: 5 قطع ستربس + خبز بـ 99 جنيه" loading="lazy" width="800" height="1000"></div>
+                <div class="ny-soon">⏳ قريباً يوم 31</div>
+                <div class="ny-body"><h3>هدية 2 🎁</h3><p>5 قطع ستربس + خبز</p><div class="ny-price">بـ 99 جنيه</div></div>
+            </article>
+            <article class="ny-gift">
+                <span class="ny-bow" aria-hidden="true">🎀</span>
+                <div class="ny-pic"><img src="img/gift-3.jpg" alt="هدية 3: اي ساندوتش تشكين من اختيارك بـ 99 جنيه" loading="lazy" width="800" height="1000"></div>
+                <div class="ny-soon">⏳ قريباً يوم 31</div>
+                <div class="ny-body"><h3>هدية 3 🎁</h3><p>اي ساندوتش تشكين من اختيارك</p><div class="ny-price">بـ 99 جنيه</div></div>
+            </article>
+            <article class="ny-gift">
+                <span class="ny-bow" aria-hidden="true">🎀</span>
+                <div class="ny-pic"><img src="img/gift-4.jpg" alt="هدية 4: ساندوتش راب تشكين أو فاهيتا بـ 70 جنيه" loading="lazy" width="800" height="1000"></div>
+                <div class="ny-soon">⏳ قريباً يوم 31</div>
+                <div class="ny-body"><h3>هدية 4 🎁</h3><p>ساندوتش راب تشكين أو فاهيتا</p><div class="ny-price">بـ 70 جنيه</div></div>
+            </article>
+            <article class="ny-gift">
+                <span class="ny-bow" aria-hidden="true">🎀</span>
+                <div class="ny-pic"><img src="img/gift-5.jpg" alt="هدية 5: ريزو تشكين أو فاهيتا بـ 70 جنيه" loading="lazy" width="800" height="1000"></div>
+                <div class="ny-soon">⏳ قريباً يوم 31</div>
+                <div class="ny-body"><h3>هدية 5 🎁</h3><p>ريزو تشكين أو فاهيتا</p><div class="ny-price">بـ 70 جنيه</div></div>
+            </article>
             </div>
-        </div>
-    </div>
-
-    <div class="school-featured reverse">
-        <div class="school-featured-img-wrap">
-            <div class="school-featured-badge">🎒 Back to School</div>
-            <img class="school-featured-img" src="https://i.postimg.cc/MKKGfjgk/lunch-2.jpg" alt="عرض اللانش بوكس ٢" loading="lazy">
-        </div>
-        <div class="school-featured-body">
-            <div class="school-featured-name">عرض اللانش بوكس ٢</div>
-            <span class="school-featured-name-en">Lunch Box 2</span>
-            <hr class="school-featured-divider">
-            <div class="school-featured-title">محتوى العرض</div>
-            <ul class="school-featured-includes">
-                <li>🍚 ريزو</li>
-                <li>🍗 قطعة دجاج</li>
-                <li>🍟 بطاطس صغير</li>
-            </ul>
-            <div class="card-footer">
-                <span class="price-badge school">99 LE</span>
-                <a class="school-cta" href="https://wa.me/201023278000?text=عايز%20أطلب%20عرض%20اللانش%20بوكس%202" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><use href="#wa-icon"/></svg> اطلب الآن</a>
-            </div>
-        </div>
-    </div>
-
-    <div class="school-featured">
-        <div class="school-featured-img-wrap">
-            <div class="school-featured-badge">🎒 Back to School</div>
-            <img class="school-featured-img" src="https://i.postimg.cc/BQYnTnfh/lunch-3.jpg" alt="عرض اللانش بوكس ٣" loading="lazy">
-        </div>
-        <div class="school-featured-body">
-            <div class="school-featured-name">عرض اللانش بوكس ٣</div>
-            <span class="school-featured-name-en">Lunch Box 3</span>
-            <hr class="school-featured-divider">
-            <div class="school-featured-title">محتوى العرض</div>
-            <ul class="school-featured-includes">
-                <li>🍚 أرز مبهر</li>
-                <li>🍗 قطعة دجاج</li>
-                <li>🍗 قطعة كريسبي</li>
-            </ul>
-            <div class="card-footer">
-                <span class="price-badge school">99 LE</span>
-                <a class="school-cta" href="https://wa.me/201023278000?text=عايز%20أطلب%20عرض%20اللانش%20بوكس%203" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><use href="#wa-icon"/></svg> اطلب الآن</a>
-            </div>
-        </div>
-    </div>
-
-</div>
-
-<hr class="offer-divider">
-
-<p class="offer-section-title school-offer-title">💥 عروض الـ 299 جنيه</p>
-<div class="school-featured-list">
-
-    <div class="school-featured">
-        <div class="school-featured-img-wrap">
-            <div class="school-featured-badge">🎒 Back to School</div>
-            <img class="school-featured-img" src="https://i.postimg.cc/tRzTgzSd/break-1.jpg" alt="عرض الفسحة ١" loading="lazy">
-        </div>
-        <div class="school-featured-body">
-            <div class="school-featured-name">عرض الفسحة ١</div>
-            <span class="school-featured-name-en">Outing Deal 1</span>
-            <hr class="school-featured-divider">
-            <div class="school-featured-title">محتوى العرض</div>
-            <ul class="school-featured-includes">
-                <li>🍗 7 قطع دجاج</li>
-                <li>🍟 بطاطس وسط</li>
-                <li>🍔 2 كايزر</li>
-                <li>🥗 2 كول سلو صغير</li>
-            </ul>
-            <div class="card-footer">
-                <span class="price-badge gold">299 LE</span>
-                <a class="school-cta" href="https://wa.me/201023278000?text=عايز%20أطلب%20عرض%20الفسحة%201" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><use href="#wa-icon"/></svg> اطلب الآن</a>
-            </div>
-        </div>
-    </div>
-
-    <div class="school-featured reverse">
-        <div class="school-featured-img-wrap">
-            <div class="school-featured-badge">🎒 Back to School</div>
-            <img class="school-featured-img" src="https://i.postimg.cc/c44Jt82X/break-2.jpg" alt="عرض الفسحة ٢" loading="lazy">
-        </div>
-        <div class="school-featured-body">
-            <div class="school-featured-name">عرض الفسحة ٢</div>
-            <span class="school-featured-name-en">Outing Deal 2</span>
-            <hr class="school-featured-divider">
-            <div class="school-featured-title">محتوى العرض</div>
-            <ul class="school-featured-includes">
-                <li>🌯 ساندوتش تويستر</li>
-                <li>🥪 ساندوتش سوبريم</li>
-                <li>🍔 ساندوتش تشيكن</li>
-                <li>🍟 بطاطس وسط</li>
-                <li>🥗 2 كول سلو صغير</li>
-            </ul>
-            <div class="card-footer">
-                <span class="price-badge gold">299 LE</span>
-                <a class="school-cta" href="https://wa.me/201023278000?text=عايز%20أطلب%20عرض%20الفسحة%202" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><use href="#wa-icon"/></svg> اطلب الآن</a>
-            </div>
-        </div>
-    </div>
-
-    <div class="school-featured">
-        <div class="school-featured-img-wrap">
-            <div class="school-featured-badge">🎒 Back to School</div>
-            <img class="school-featured-img" src="https://i.postimg.cc/8PPCfr9y/break-3.jpg" alt="عرض الفسحة ٣" loading="lazy">
-        </div>
-        <div class="school-featured-body">
-            <div class="school-featured-name">عرض الفسحة ٣</div>
-            <span class="school-featured-name-en">Outing Deal 3</span>
-            <hr class="school-featured-divider">
-            <div class="school-featured-title">محتوى العرض</div>
-            <ul class="school-featured-includes">
-                <li>🥩 2 ساندوتش بيف</li>
-                <li>🍟 بطاطس وسط فريسكس</li>
-            </ul>
-            <div class="card-footer">
-                <span class="price-badge gold">299 LE</span>
-                <a class="school-cta" href="https://wa.me/201023278000?text=عايز%20أطلب%20عرض%20الفسحة%203" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><use href="#wa-icon"/></svg> اطلب الآن</a>
-            </div>
-        </div>
-    </div>
-
-</div>
-        <div class="info-banner" style="margin-top:32px;">
-            <div class="info-banner-icon">🔥</div>
-            <div class="info-banner-text">
-                <h4>اختار عرضك… وسيب علينا الروقان!</h4>
-                <p>Red Rooster… لقمة تظبط يومك ❤️🍗</p>
-            </div>
+            <p class="ny-note">❄️ العروض سارية يوم الخميس 31 ديسمبر ❄️</p>
         </div>
     </section>
 
@@ -387,26 +264,11 @@
     <section id="new-items" class="section">
         <h2 class="section-title">✨ جديد ريد روستر</h2>
 
-        <!-- BACK TO SCHOOL — FEATURED -->
-        <div class="bts-banner">
-            <div class="bts-content">
-                <div class="bts-tag"><span>🎒</span> عروض الدراسة الجديدة</div>
-                <h2>Back to School 🔥</h2>
-                <p class="bts-subtitle">رجوع المدارس محتاج أكلة تظبط المود — لانش بوكس للمدرسة وعروض الفسحة للعيلة</p>
-                <div class="bts-includes">
-                    <span class="bts-tag-item">🌯 3 لانش بوكس</span>
-                    <span class="bts-tag-item">🍗 3 عروض فسحة</span>
-                </div>
-                <div class="bts-price-row">
-                    <div class="bts-price">99 LE</div>
-                    <div class="bts-price">299 LE</div>
-                    <button class="bts-cta" onclick="showSection('back-to-school')">شوف العروض 👈</button>
-                </div>
-            </div>
-            <div class="bts-side">
-                <div class="bts-side-emoji">🎒</div>
-                <div class="bts-side-note">اختار عرضك… وسيب علينا الروقان!</div>
-            </div>
+        <!-- NEW YEAR — FEATURED -->
+        <div class="ny-teaser">
+            <h3>🎁 هدايا رأس السنة</h3>
+            <p>5 هدايا من ريد روستر، قريباً يوم 31</p>
+            <button type="button" onclick="showSection('new-year')">شوف الهدايا</button>
         </div>
 
         <!-- ZINGER SUPREME BOX — FEATURED -->
@@ -1163,7 +1025,8 @@
 
 <div id="rrRf" role="region" aria-label="دعوة صاحب"><div><span id="rrRfT">🎁 صاحبك بعتلك خصم على أول طلب</span><small id="rrRfS"></small></div><div class="a"><button type="button" class="go" id="rrRfGo">فعّل الخصم</button><button type="button" class="x" id="rrRfX" aria-label="إخفاء">✕</button></div></div>
 
-<script src="app.js?v=tw6"></script>
+<script src="app.js?v=ny31"></script>
 <script type="module" src="/onesignal.js"></script>
+<div class="ny-snow" aria-hidden="true"></div>
 </body>
 </html>
