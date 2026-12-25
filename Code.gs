@@ -49,6 +49,16 @@ function cfg_(){var c=CacheService.getScriptCache(),j=c.get('set_v1');if(j){try{
   c.put('set_v1',JSON.stringify(m),60);return m;}
 function mins_(t){var a=String(t||'').split(':');return (+a[0]||0)*60+(+a[1]||0);}
 function open_(){var c=cfg_();if(c.hours_on!=='true')return true;var n=mins_(Utilities.formatDate(new Date(),'Africa/Cairo','HH:mm')),o=mins_(c.open_at),e=(mins_(c.close_at)+5)%1440;return o<=e?(n>=o&&n<e):(n>=o||n<e);}   // +5 دقايق سماح بعد الإغلاق
+/* ═══ قفل الموقع للطلب (صيانة / انقطاع كهرباء / سبب تقني) — أي موظف يقفل ويفتح من الداشبورد ═══
+   الحالة في Script property اسمها SITE_OFF: {on,msg,until,why,by,name,t}. until = وقت الفتح التلقائي (ms) أو 0 = لحد ما حد يفتحه.
+   بيمنع كل الطلبات الجديدة (فورية ومجدولة) — تعديل/إلغاء الطلبات الشغّالة مش متأثر. */
+var SITE_WHY_={maintenance:'صيانة',power:'انقطاع كهرباء',tech:'مشكلة تقنية',other:'سبب آخر'};
+function siteOff_(){var c=CacheService.getScriptCache(),j=c.get('so_v2'),o=null;
+  if(j===null){try{o=JSON.parse(PropertiesService.getScriptProperties().getProperty('SITE_OFF')||'null');}catch(_){o=null;}c.put('so_v2',JSON.stringify(o||{}),20);}
+  else{try{o=JSON.parse(j);}catch(_){o=null;}}
+  if(!o||!o.on)return null;if(o.until&&o.until<=Date.now())return null;return o;}
+function siteOut_(){var o=siteOff_();return o?{off:true,msg:o.msg||'',until:o.until||0,why:o.why||'other',by:o.by||'',name:o.name||'',t:o.t||0}:{off:false};}
+function sitePub_(){var o=siteOff_();return o?{off:true,msg:o.msg||'',until:o.until||0,why:o.why||'other'}:{off:false};}
 function schedOf_(v){if(v===''||v==null)return 0;if(Object.prototype.toString.call(v)==='[object Date]')return v.getTime()||0;return +v||0;}   // ميعاد الطلب المجدول (٠ = طلب عادي)
 function shift_(now){   // الشيفت الحالي (لو شغّالين) أو الجاي (لو مقفولين): من الفتح لحد وقت الإغلاق — الطلب المجدول بيتحجز جواه بس
   var c=cfg_(),mm=60000,base=Math.floor(now/mm)*mm,n=mins_(Utilities.formatDate(new Date(base),'Africa/Cairo','HH:mm'));
@@ -66,7 +76,7 @@ function arSh_(){var ss=SpreadsheetApp.getActiveSpreadsheet(),s=ss.getSheetByNam
 function areas_(){var c=CacheService.getScriptCache(),j=c.get('ar_v1');if(j){try{return JSON.parse(j);}catch(_){}}
   var l=rows_(arSh_()).filter(function(r){return r[0];}).map(function(r){return {name:String(r[0]).trim(),fee:+r[1]||0,active:r[2]===''||bool_(r[2])};});c.put('ar_v1',JSON.stringify(l),60);return l;}
 function pubCfg_(){var c=cfg_(),ar=areas_();return {ok:true,sched:{on:SCHED_ON,min:SCHED_MIN_LEAD},pickMin:PICK_MIN,hours:{enabled:c.hours_on==='true',open:c.open_at,close:c.close_at},busy:{extra:+c.busy_extra||0,msg:c.busy_msg},pause:{on:c.pause_on==='true',msg:c.pause_msg},pay:{cash:c.pay_cash!=='false',wallet:c.pay_wallet!=='false',instapay:c.pay_instapay!=='false',msg:c.pay_msg||''},vf:{mode:c.vf_mode||'off',wa:c.vf_wa||''},rev:{on:c.rev_on==='true'},free:{on:c.free_on==='true'&&+c.free_min>0,min:+c.free_min||0},
-  areas:ar.length?ar.filter(function(x){return x.active;}).map(function(x){return {name:x.name,fee:x.fee};}):null,closedAreas:ar.filter(function(x){return !x.active;}).map(function(x){return x.name;})};}
+  areas:ar.length?ar.filter(function(x){return x.active;}).map(function(x){return {name:x.name,fee:x.fee};}):null,closedAreas:ar.filter(function(x){return !x.active;}).map(function(x){return x.name;}),feePin:feePin_()||{on:false},site:sitePub_()};}
 function norm_(p){p=String(p||'').replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)}).replace(/\D/g,'').replace(/^(0020|20)/,'0');return p.slice(-11);}
 function sh_(n,h){var ss=SpreadsheetApp.getActiveSpreadsheet(),s=ss.getSheetByName(n);if(!s){s=ss.insertSheet(n);s.appendRow(h);}return s;}
 function out_(o){return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);}
@@ -122,7 +132,8 @@ function sessSh_(){return sh_('Sessions',['hash','user','role','name','exp']);}
 function login_(b){var au=auth_(b.user,b.pass);if(au.err)return au;
   if((b.app==='fleet'&&au.access==='dash')||(b.app==='dash'&&au.access==='fleet'))return {err:'noaccess'};   // الحساب مالوش صلاحية على الصفحة دي
   var tok=Utilities.getUuid().replace(/-/g,'')+Utilities.getUuid().replace(/-/g,''),ttl=b.remember?30*864e5:12*36e5,exp=Date.now()+ttl,h=hash_('tok',tok),s=sessSh_();
-  var v=s.getDataRange().getValues();for(var i=v.length-1;i>=1;i--)if(+v[i][4]<Date.now())s.deleteRow(i+1);   // تنضيف الجلسات المنتهية
+  var v=s.getDataRange().getValues(),nowT_=Date.now(),keep_=[],dead_=0;for(var i=1;i<v.length;i++){if(+v[i][4]<nowT_)dead_++;else keep_.push(v[i]);}
+  if(dead_>0){s.getRange(2,1,v.length-1,v[0].length).clearContent();if(keep_.length)s.getRange(2,1,keep_.length,v[0].length).setValues(keep_);}   // تنضيف الجلسات المنتهية دفعة واحدة (بدل مسح صف صف — كان بيبطّأ الدخول)
   s.appendRow([h,au.user,au.role,au.name,exp]);
   CacheService.getScriptCache().put('ses_'+h,JSON.stringify({user:au.user,role:au.role,name:au.name,exp:exp}),Math.min(21600,Math.floor(ttl/1000)));
   return {role:au.role,level:au.level,access:au.access,user:au.user,name:au.name,token:tok,exp:exp};}
@@ -207,7 +218,7 @@ function reviews_(){var k=revCfg_();if(!k.on)return {ok:true,on:false};
   else{var cand=rs.filter(function(r){var st=+r[2]||0;return st>=k.min&&String(r[3]||'').trim().length>=6&&String(r[4]||'')!=='x';}).slice(-40).reverse(),ids={},nm={};
     cand.forEach(function(r){ids[String(r[1]).toUpperCase()]=1;});
     lastRows_(tk_(),3000).forEach(function(r){var id=String(r[0]).toUpperCase();if(ids[id])nm[id]=String(r[2]||'').trim().split(/\s+/)[0].slice(0,14);});
-    var items=[];cand.forEach(function(r){var id=String(r[1]).toUpperCase(),nn=nm[id];if(!nn||items.length>=12)return;items.push({n:nn,s:+r[2]||0,c:String(r[3]).trim().slice(0,160),t:new Date(r[0]).getTime()});});
+    var items=[];cand.forEach(function(r){var id=String(r[1]).toUpperCase(),nn=nm[id]||'عميل';if(items.length>=12)return;items.push({n:nn,s:+r[2]||0,c:String(r[3]).trim().slice(0,160),t:new Date(r[0]).getTime()});});
     res={ok:true,on:true,avg:Math.round(sum/n*10)/10,count:n,items:items};}
   c.put('rv_v1',JSON.stringify(res),600);return res;}
 /* بيرجّع {role,user,name} أو {err:'bad'|'locked'|'disabled'} */
@@ -280,13 +291,29 @@ function drvPushExtra_(){var P=PropertiesService.getScriptProperties(),ch=P.getP
   if(P.getProperty('DRV_WEB_PUSH')!=='1')x.isAndroid=true;   // إشعارات الطيار لتطبيق الأندرويد بس — عشان اشتراك المتصفح/PWA لنفس الطيار ميبعتش إشعار بيفتح المتصفح. لو في طيارين لسه على الويب بس (مثلاً آيفون) ضيف Script property: DRV_WEB_PUSH = 1
   return x;}
 /* الطلب اتلغى وهو مع طيار → إشعار للطيار بالسبب (والسبب بيظهر كمان في سجل الطيار) */
-function drvCancelNote_(t,r,old,id,reason){try{if(old!=='out')return;var dv=String(t.getRange(r,27).getValue()||'');if(!dv||!drvName_(dv))return;var tk=drvTok_(dv);if(!tk)return;var d=siteDir_();
-  var cx=drvPushExtra_();if(d)cx.web_url=d+'driver.html?d='+encodeURIComponent(dv)+'&t='+tk;
-  pushTo_(['drv_'+tk],'❌ الطلب #'+id+' اتلغى','السبب: '+(String(reason||'').trim().slice(0,100)||'مفيش سبب مسجّل')+' — متكملش توصيله','','X'+id+dv,cx);}catch(_){}}
+function drvCancelNote_(t,r,old,id,reason){try{if(old!=='out')return;var dv=String(t.getRange(r,27).getValue()||'');if(!dv||!drvName_(dv))return;var tk=drvTok_(dv);if(!tk)return;var d=siteDir_(),
+  ct='❌ الطلب #'+id+' اتلغى',cm='السبب: '+(String(reason||'').trim().slice(0,100)||'مفيش سبب مسجّل')+' — متكملش توصيله';
+  pushTo_(['drv_'+tk],ct,cm,d?d+'driver.html?d='+encodeURIComponent(dv)+'&t='+tk:'','X'+id+dv,drvPushExtra_());ringAdd_('N'+id,dv,id,'cancel',ct,cm+' — دوس «تمام» في التطبيق');}catch(_){}}
 /* ═══ جغرافيا الفرع: «طلع/رجع» تلقائي من إشارة الطيار (Script properties: BRANCH_LAT و BRANCH_LON و BRANCH_RADIUS بالمتر — الافتراضي 150) ═══ */
 function branch_(){var c=CacheService.getScriptCache(),j=c.get('br_v1');if(j){try{var o=JSON.parse(j);return o.ok?o.v:null;}catch(_){}}
   var P=PropertiesService.getScriptProperties(),la=parseFloat(P.getProperty('BRANCH_LAT')),lo=parseFloat(P.getProperty('BRANCH_LON')),R=parseFloat(P.getProperty('BRANCH_RADIUS'))||150,ok=isFinite(la)&&isFinite(lo)&&Math.abs(la)<=90&&Math.abs(lo)<=180;
   c.put('br_v1',JSON.stringify({ok:ok,v:ok?[la,lo,R]:null}),600);return ok?[la,lo,R]:null;}
+/* ═══ رسوم التوصيل من الدبوس: مسافة من الفرع × معامل الطرق ← شرائح ═══
+   Script properties: FEE_TIERS = «كم:رسوم» مفصولة بفاصلة، مثال 2:25,4:35,6:45,8:60 (آخر شريحة = أقصى مسافة توصيل — بعدها الطلب بيتقفل) · FEE_FACTOR = معامل الطرق (الافتراضي 1.3) · لازم BRANCH_LAT و BRANCH_LON.
+   لو FEE_TIERS فاضية الرسوم بتفضل حسب المنطقة زي ما هي. التعديل بيسري خلال دقيقة. */
+function feePin_(){var c=CacheService.getScriptCache(),j=c.get('fp_v1');if(j){try{var o0=JSON.parse(j);return o0.on?o0:null;}catch(_){}}
+  var P=PropertiesService.getScriptProperties(),br=branch_(),ts=[];
+  String(P.getProperty('FEE_TIERS')||'').split(/[,،\s]+/).forEach(function(x){var p=x.split(':'),k=parseFloat(p[0]),f=parseFloat(p[1]);if(isFinite(k)&&k>0&&isFinite(f)&&f>=0&&f<=150)ts.push([k,Math.round(f)]);});
+  ts.sort(function(a,b){return a[0]-b[0];});
+  var fc=parseFloat(P.getProperty('FEE_FACTOR'));if(!isFinite(fc)||fc<1||fc>3)fc=1.3;
+  var o=(br&&ts.length)?{on:true,branch:[br[0],br[1]],tiers:ts,factor:fc}:{on:false};
+  c.put('fp_v1',JSON.stringify(o),60);return o.on?o:null;}
+function feeQuote_(lat,lon){var f=feePin_();if(!f)return null;
+  var r=function(x){return x*Math.PI/180;},a=r(f.branch[0]),b=r(lat),dl=r(lat-f.branch[0]),dn=r(lon-f.branch[1]),
+    h=Math.pow(Math.sin(dl/2),2)+Math.cos(a)*Math.cos(b)*Math.pow(Math.sin(dn/2),2),
+    km=Math.round(12742*Math.asin(Math.sqrt(h))*f.factor*10)/10;
+  for(var i=0;i<f.tiers.length;i++)if(km<=f.tiers[i][0])return {km:km,fee:f.tiers[i][1],out:false};
+  return {km:km,fee:f.tiers[f.tiers.length-1][1],out:true};}
 function distM_(a,b,c,d){var r=function(x){return x*Math.PI/180;},h=Math.pow(Math.sin(r(c-a)/2),2)+Math.cos(r(a))*Math.cos(r(c))*Math.pow(Math.sin(r(d-b)/2),2);return 12742000*Math.asin(Math.sqrt(h));}
 function geoUpdate_(id,lat,lon){try{var br=branch_();if(!br)return;var c=CacheService.getScriptCache(),k='gf_'+id,s={at:null,left:0,ret:0},j=c.get(k);if(j){try{s=JSON.parse(j);}catch(_){}}
   var d=distM_(lat,lon,br[0],br[1]),now=Date.now();
@@ -304,13 +331,50 @@ function pushDriverNudge_(o,dv){var tk=drvTok_(dv);if(!tk)return;var d=siteDir_(
 function fleetWatch_(all,dl){var c=CacheService.getScriptCache(),now=Date.now(),n=0;
   for(var i=0;i<all.length&&n<2;i++){var o=all[i];if(o.type==='pickup')continue;var st=o.status;
     if(st==='out'){var dv=(dl.asg&&dl.asg[o.id])||o.drv;if(!dv||(dl.ack&&dl.ack[o.id]))continue;var m=(now-outAtOf_(o))/60000;
-      if(m>=1.5&&m<30&&!c.get('nd_'+o.id)){c.put('nd_'+o.id,'1',3600);pushDriverNudge_(o,dv);n++;}   // تذكير للطيار مرة واحدة بعد دقيقة ونص
-      else if(m>=3&&m<30&&!c.get('na_'+o.id)){c.put('na_'+o.id,'1',3600);pushFleet_('📵 الطيار ماأكدش الاستلام','الطيار '+(drvName_(dv)||'؟')+' — طلب #'+o.id+' بقاله '+Math.round(m)+' د','A'+o.id);n++;}}
+      if(m>=3&&m<30&&!c.get('na_'+o.id)){c.put('na_'+o.id,'1',3600);pushFleet_('📵 الطيار ماأكدش الاستلام','الطيار '+(drvName_(dv)||'؟')+' — طلب #'+o.id+' بقاله '+Math.round(m)+' د','A'+o.id);n++;}}
     else if(st==='new'||st==='confirmed'||st==='preparing'){var m2=(now-(o.sched||o.time))/60000;
       if(m2>=(o.sched?10:40)&&m2<360&&!c.get('nl_'+o.id)){c.put('nl_'+o.id,'1',21600);pushFleet_('⏰ طلب متأخر في المطعم','طلب #'+o.id+' — '+Math.round(m2)+' د ولسه ماخرجش','L'+o.id);n++;}}}}
+/* ═══ رنين متكرر عند المندوب لحد ما يدوس «تمام» ═══
+   كل تنبيه مهم (طلب جديد / تأكيد-إلغاء تحويل / إلغاء طلب) بيتسجّل في شيت RingQ ويتعاد إرساله كل ~30 ثانية (بنفس collapse_id فبيستبدل اللي قبله)
+   لحد ما المندوب يدوس «استلمت الطلب» أو «تمام» في التطبيق (أو بعد RING_MAX_MIN دقيقة). بيشتغل من trigger كل دقيقة (ringTick_) — بيتركّب لوحده، أو شغّل setupRing() مرة من المحرر.
+   Script property اختيارية: RING_KINDS = new,pay,cancel (احذف نوع عشان يبطّل يتكرر) */
+var RING_EVERY=25000,RING_MAX_MIN=12,RING_MAX_N={new:24,pay1:8,pay0:8,cancel:8,loc:10};
+function ringSh_(){return sh_('RingQ',['key','driver','order','kind','title','msg','t0','last','n','done']);}
+function ringKinds_(){var p=PropertiesService.getScriptProperties().getProperty('RING_KINDS');return p===null?['new','pay','cancel','loc']:String(p).split(',');}
+function ringFind_(s,key){var n=s.getLastRow();if(n<2)return 0;var v=s.getRange(2,1,n-1,1).getValues();for(var i=v.length-1;i>=0;i--)if(String(v[i][0])===key)return i+2;return 0;}
+function ringAdd_(key,dv,id,kind,title,msg){try{var kg=String(kind).replace(/[01]$/,'');if(ringKinds_().indexOf(kg)<0)return;
+  var s=ringSh_(),r=ringFind_(s,key),now=Date.now();
+  if(r)s.getRange(r,2,1,9).setValues([[dv,id,kind,title,msg,now,0,0,'']]);else s.appendRow([key,dv,id,kind,title,msg,now,0,0,'']);
+  CacheService.getScriptCache().put('ring_open','1',900);ringEnsure_();}catch(e){}}
+function ringDone_(key,dv){try{if(!CacheService.getScriptCache().get('ring_open'))return;var s=ringSh_(),r=ringFind_(s,key);
+  if(r&&!s.getRange(r,10).getValue()&&(!dv||String(s.getRange(r,2).getValue())===String(dv)))s.getRange(r,10).setValue(1);}catch(e){}}
+function ringSend_(r){var dv=String(r[1]),tk=drvTok_(dv);if(!tk||!drvName_(dv))return;var d=siteDir_(),x=drvPushExtra_();if(d)x.web_url=d+'driver.html?d='+encodeURIComponent(dv)+'&t='+tk;
+  pushTo_(['drv_'+tk],String(r[4]),String(r[5]),'','R'+String(r[0])+dv,x);}
+/* حماية لو الموبايل قتل خدمة التتبّع: الطيار «في الشغل» (آخر إشارة من تطبيق v7+ ومادسش أنهي الشغل) وإشارته وقفت 150 ثانية → رنين «افتح التطبيق» لحد ما الموقع يرجع (حلقة واحدة لكل انقطاع) */
+function locWatch_(){try{var ds=drv_();if(!ds.length)return;var c=CacheService.getScriptCache(),ks=[];ds.forEach(function(d){ks.push('on_'+d.id,'otl_'+d.id,'lw_'+d.id);});var g=c.getAll(ks),now=Date.now();
+  ds.forEach(function(d){if(!g['on_'+d.id]||g['lw_'+d.id])return;var t=0;try{t=+JSON.parse(g['otl_'+d.id]||'{}').t||0;}catch(_){}
+    if(now-t<150000)return;c.put('lw_'+d.id,'1',21600);
+    ringAdd_('L'+d.id,d.id,'','loc','📡 موقعك واقف — افتح التطبيق','التتبّع وقف عندك والإدارة مش شايفة مكانك. افتح تطبيق ريد روستر عشان يرجع يشتغل.');});}catch(e){}}
+function ringTick_(){try{locWatch_();}catch(_){}var s=ringSh_();if(s.getLastRow()<2)return;
+  for(var pass=0;pass<2;pass++){var n=s.getLastRow(),v=s.getRange(2,1,n-1,10).getValues(),now=Date.now(),act=0;
+    v.forEach(function(r,i){if(r[9])return;var mx=RING_MAX_N[r[3]]||8;
+      if(now-r[6]>RING_MAX_MIN*60000||+r[8]>=mx){s.getRange(i+2,10).setValue(1);return;}
+      act++;if(now-r[7]>=RING_EVERY){try{ringSend_(r);}catch(_){}s.getRange(i+2,8,1,2).setValues([[now,(+r[8])+1]]);}});
+    if(!act||pass===1)break;Utilities.sleep(30000);}
+  try{if(s.getLastRow()>150){var all=s.getRange(2,1,s.getLastRow()-1,10).getValues().filter(function(r){return !r[9];});s.getRange(2,1,s.getLastRow()-1,10).clearContent();if(all.length)s.getRange(2,1,all.length,10).setValues(all);}}catch(_){}}
+function ringEnsure_(){try{var c=CacheService.getScriptCache();if(c.get('rt_ok'))return;if(hasTrig_('ringTick_')===false)ScriptApp.newTrigger('ringTick_').timeBased().everyMinutes(1).create();c.put('rt_ok','1',21600);}catch(e){}}
+function setupRing(){ScriptApp.getProjectTriggers().forEach(function(t){if(t.getHandlerFunction()==='ringTick_')ScriptApp.deleteTrigger(t);});ScriptApp.newTrigger('ringTick_').timeBased().everyMinutes(1).create();return 'ok';}
+function ringOpenFor_(dv){try{if(!CacheService.getScriptCache().get('ring_open'))return [];var s=ringSh_(),n=s.getLastRow();if(n<2)return [];var o=[];
+  s.getRange(2,1,n-1,10).getValues().forEach(function(r){if(!r[9]&&String(r[1])===dv&&(r[3]==='pay1'||r[3]==='pay0'))o.push({id:String(r[2]),k:r[3],msg:String(r[5]),t:+r[6]});});return o;}catch(e){return [];}}
+/* الإدارة أكّدت (أو شالت) تحويل طلب مع المندوب → إشعار للمندوب: متحصّلش فلوس / اتأكد قبل التسليم */
+function payNote_(dv,id,paid,pay,total){try{var tk=drvTok_(dv);if(!tk||!drvName_(dv))return false;var d=siteDir_(),x=drvPushExtra_();if(d)x.web_url=d+'driver.html?d='+encodeURIComponent(dv)+'&t='+tk;
+  var pn={wallet:'محفظة',instapay:'إنستا باي'}[pay]||'تحويل';
+  var pt_=paid?'✅ العميل دفع — متحصّلش فلوس':'⚠️ التحويل اتلغى — اتأكد قبل التسليم',pm_=paid?'طلب #'+id+' — دفع '+pn+' ('+total+' ج.م) واتأكد. سلّم الطلب من غير تحصيل.':'طلب #'+id+' — تأكيد التحويل اتشال. كلّم الفرع قبل ما تسلّم.';
+  pushTo_(['drv_'+tk],pt_,pm_,'','P'+id+dv+(paid?'1':'0'),x);ringAdd_('N'+id,dv,id,paid?'pay1':'pay0',pt_,pm_+' — دوس «تمام» في التطبيق');return true;}catch(e){return false;}}
 function pushDriver_(dv,id,msg){var tk=drvTok_(dv);if(!tk){pushLog_('D'+id,'drv-notoken',404,'ot_key غير مضبوط');return;}var d=siteDir_();
   var x=drvPushExtra_();if(d)x.web_url=d+'driver.html?d='+encodeURIComponent(dv)+'&t='+tk;   // web_url للمتصفح بس — بدون url عشان الضغط على الإشعار يفتح التطبيق مش المتصفح
   var r=pushTo_(['drv_'+tk],'🛵 طلب جديد معاك #'+id,msg,'','D'+id+dv,x);
+  ringAdd_('O'+id,dv,id,'new','🔔 طلب #'+id+' مستنيك — دوس «استلمت»',msg+' — دوس «استلمت الطلب» في التطبيق');
   try{var j=JSON.parse((r&&r.txt)||'{}');if(r&&r.rc>=200&&r.rc<300&&(!j.id||(j.errors&&j.errors.invalid_aliases)))pushLog_('D'+id,'drv-noreg',404,String(r.txt).slice(0,160));}catch(_){}}   // لو OneSignal رجّع 200 بس مفيش جهاز مسجّل للطيار → يتسجّل في PushLog
 function pushLog_(id,st,code,msg){try{var P=PropertiesService.getScriptProperties(),now=Date.now();
   if(code>=200&&code<300){P.setProperty('PUSH_LAST',JSON.stringify({ok:true,t:now}));CacheService.getScriptCache().remove('ph_v1');return;}
@@ -550,7 +614,7 @@ function doGet(e){
       dsl=function(o){return {id:o.id,time:o.time,name:o.name,phone:o.phone,address:o.address,area:o.area,items:o.items,total:o.total,payment:o.payment,paid:o.paid,notes:o.notes,lat:o.lat,lon:o.lon,sched:o.sched,ack:+(ddA[ackKey_(o.id)]||0)};},
       ddn=ddo.filter(function(o){return o.status==='delivered'&&o.updated>=dds;});
     var ddA=(function(){var ks=ddo.filter(function(o){return o.status==='out';}).map(function(o){return ackKey_(o.id);});return ks.length?CacheService.getScriptCache().getAll(ks):{};})();
-    return out_({ok:true,name:drvName_(ddr),orders:ddo.filter(function(o){return o.status==='out';}).sort(function(x,y){return (x.sched||x.time)-(y.sched||y.time);}).map(dsl),today:{n:ddn.length,cash:ddn.reduce(function(s,o){return s+(o.payment==='cash'?o.total:0);},0)},owed:stlOwed_(ddr),cnl:ddo.filter(function(o){return o.status==='cancelled'&&o.updated>=dds;}).sort(function(x,y){return y.updated-x.updated;}).slice(0,30).map(function(o){return {id:o.id,name:o.name,total:o.total,reason:o.reason,t:o.updated};}),iss:lastRows_(chSh_(),150).map(chObj_).filter(function(x){return x.kind==='drvissue'&&x.d&&x.d.did===ddr&&x.t>=dds;}).map(function(x){return {id:x.id,r:String(x.d.rl||''),n:String(x.d.note||''),t:x.t,st:x.status};}),appv:+(PropertiesService.getScriptProperties().getProperty('DRV_APP_VER')||0),done:ddn.sort(function(x,y){return y.updated-x.updated;}).slice(0,40).map(function(o){return {id:o.id,name:o.name,total:o.total,payment:o.payment,t:o.updated};})});}
+    return out_({ok:true,nt:ringOpenFor_(ddr),name:drvName_(ddr),orders:ddo.filter(function(o){return o.status==='out';}).sort(function(x,y){return (x.sched||x.time)-(y.sched||y.time);}).map(dsl),today:{n:ddn.length,cash:ddn.reduce(function(s,o){return s+(o.payment==='cash'?o.total:0);},0)},owed:stlOwed_(ddr),cnl:ddo.filter(function(o){return o.status==='cancelled'&&o.updated>=dds;}).sort(function(x,y){return y.updated-x.updated;}).slice(0,30).map(function(o){return {id:o.id,name:o.name,total:o.total,reason:o.reason,t:o.updated};}),iss:lastRows_(chSh_(),150).map(chObj_).filter(function(x){return x.kind==='drvissue'&&x.d&&x.d.did===ddr&&x.t>=dds;}).map(function(x){return {id:x.id,r:String(x.d.rl||''),n:String(x.d.note||''),t:x.t,st:x.status};}),appv:+(PropertiesService.getScriptProperties().getProperty('DRV_APP_VER')||0),done:ddn.sort(function(x,y){return y.updated-x.updated;}).slice(0,40).map(function(o){return {id:o.id,name:o.name,total:o.total,payment:o.payment,t:o.updated};})});}
   if(a==='coupons'){var cm=cdMap_(),cl=[],cu=cdUsesAll_(false);Object.keys(cm).forEach(function(k){var d=cm[k];if(d.active&&!d.hidden&&(!d.expires||d.expires>Date.now())&&(!d.maxUses||(cu[k]||0)<d.maxUses))cl.push(cdPub_(d));});return out_({ok:true,coupons:cl});}
   if(a==='couponDef'){var cc=String(p.code||'').toUpperCase().trim().slice(0,30);if(!cc||/^RR-/.test(cc))return out_({ok:false});
     var ck_='cd_bad_'+(norm_(p.phone).length===11?norm_(p.phone):'anon');if(+(CacheService.getScriptCache().get(ck_)||0)>=(ck_==='cd_bad_anon'?150:40))return out_({ok:false,error:'busy'});
@@ -624,7 +688,7 @@ function stlOwed_(id){var c=CacheService.getScriptCache(),j=c.get('stl_sum'),m=n
   return m[id]||{n:0,amt:0};}
 function drvTok_(id){var k=cfg_().ot_key;return k?hash_(k+'|drvpage',id).slice(0,24):'';}
 function drvChk_(id,tok){id=String(id||'').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,8);var t=drvTok_(id);return(id&&t&&drvName_(id)&&String(tok||'')===t)?id:'';}
-var AUD_={permsSave:1,setStatus:1,setPaid:1,settingsSave:1,couponSave:1,couponDelete:1,staffSave:1,setSoldout:1,soldoutClear:1,areasSave:1,backupNow:1,custFlag:1,pointsAdd:1,verConfirm:1,revHide:1};
+var AUD_={siteClose:1,siteOpen:1,permsSave:1,setStatus:1,setPaid:1,settingsSave:1,couponSave:1,couponDelete:1,staffSave:1,setSoldout:1,soldoutClear:1,areasSave:1,backupNow:1,custFlag:1,pointsAdd:1,verConfirm:1,revHide:1};
 var EVS_=['visit','cart','checkout','submit','order'];
 function audit_(b,pre,j){try{var A=b.action,t='',d='';
   if(A==='setStatus'){t=b.id;d=(pre.old||'?')+'→'+b.status+(b.driver?' · طيار '+b.driver:'')+(b.reason?' · '+String(b.reason).slice(0,60):'');}
@@ -644,6 +708,7 @@ function audit_(b,pre,j){try{var A=b.action,t='',d='';
   else if(A==='drvSave'||A==='drvDelete'){t=String(b.id||b.name||'');d=A==='drvDelete'?'حذف طيار':'حفظ طيار '+String(b.name||'');}
   else if(A==='chResolve'){t=String(b.id||b.cid||'');d=String(b.op||'')+(b.reason?' · '+String(b.reason).slice(0,60):'');}
   else if(A==='stlSave'){t=String(b.driver||'');d='تسوية كاش — مستلم '+(+b.received||0)+' ج'+(b.note?' · '+String(b.note).slice(0,60):'');}
+  else if(A==='siteClose'||A==='siteOpen'){t='الموقع';d=A==='siteOpen'?'فتح الموقع للطلبات':'قفل الموقع — '+(SITE_WHY_[b.why]||'سبب آخر')+(+b.until>0?' · لحد '+Utilities.formatDate(new Date(+b.until),'Africa/Cairo','HH:mm dd/MM'):' · لحد إشعار آخر')+(b.msg?' · '+String(b.msg).slice(0,80):'');}
   else if(A==='backupNow'){t='نسخة احتياطية';}
   var s=sh_('Audit',['time','user','action','target','detail']);s.appendRow([new Date(),String(b.user||''),A,safe_(t,80),safe_(d,300)]);
   if(s.getLastRow()>6000)s.deleteRows(2,1000);}catch(_){}}
@@ -659,7 +724,7 @@ function funnelCompact_(){try{var lg=sh_('FunnelLog',['day','event']),n=lg.getLa
     var rows=Object.keys(m).map(function(x){var p=x.split('|');return [p[0],p[1],m[x]];}),f=sh_('Funnel',['day','event','count']);
     if(rows.length){var st=f.getLastRow()+1;f.getRange(st,1,rows.length,1).setNumberFormat('@');f.getRange(st,1,rows.length,3).setValues(rows);}
     lg.deleteRows(2,n-1);}finally{lk.releaseLock();}}catch(_){}}
-function drvDeliver_(b){var di=drvChk_(b.d,b.t);if(!di)return out_({ok:false,error:'auth'});if(!rl_('dd_'+di,200,600))return out_({ok:false,error:'busy'});
+function drvDeliver_(b){var di=drvChk_(b.d,b.t);if(!di)return out_({ok:false,error:'auth'});try{ringDone_('O'+String(b.id||''),di);ringDone_('N'+String(b.id||''),di);}catch(_){}if(!rl_('dd_'+di,200,600))return out_({ok:false,error:'busy'});
   var id=String(b.id||''),t=tk_(),r=findRow_(t,id);if(!r)return out_({ok:false,error:'not_found'});
   var row=t.getRange(r,1,1,27).getValues()[0];if(String(row[26])!==di||String(row[15])!=='out')return out_({ok:false,error:'forbidden'});
   var u='driver:'+di,body={action:'setStatus',user:u,id:id,status:'delivered'};DRV_AUTH_=u;
@@ -672,12 +737,18 @@ function doPost(e){
   if(A==='drvPos'){var pi=drvChk_(b.d,b.t);if(!pi)return out_({ok:false,error:'auth'});   // موقع الطيار من صفحته نفسها (بديل/مكمّل لتطبيق OwnTracks) — بنفس الكاش اللي بيقراه العميل والداشبورد
     if(!rl_('dpp_'+pi,10,60))return out_({ok:false,error:'busy'});
     var plat=+b.lat,plon=+b.lon;if(b.lat==null||b.lon==null||!isFinite(plat)||!isFinite(plon)||Math.abs(plat)>90||Math.abs(plon)>180||+b.acc>300)return out_({ok:false,error:'bad'});
-    CacheService.getScriptCache().put('otl_'+pi,JSON.stringify({lat:plat,lon:plon,t:Date.now(),v:+b.vel||0}),21600);geoUpdate_(pi,plat,plon);return out_({ok:true});}
+    CacheService.getScriptCache().put('otl_'+pi,JSON.stringify({lat:plat,lon:plon,t:Date.now(),v:+b.vel||0}),21600);geoUpdate_(pi,plat,plon);
+    if(+b.v>=7){var pcc=CacheService.getScriptCache();pcc.put('on_'+pi,'1',21600);if(pcc.get('lw_'+pi)){pcc.remove('lw_'+pi);ringDone_('L'+pi,pi);}}   // تطبيق v7+ بيبعت v → «في الشغل»
+    return out_({ok:true});}
+  if(A==='drvOff'){var ofd=drvChk_(b.d,b.t);if(!ofd)return out_({ok:false,error:'auth'});   // الطيار داس «أنهي الشغل» → مفيش تنبيهات «موقعك واقف»
+    var ofc=CacheService.getScriptCache();ofc.remove('on_'+ofd);ofc.remove('lw_'+ofd);ringDone_('L'+ofd,ofd);return out_({ok:true});}
+  if(A==='drvSeen'){var sed=drvChk_(b.d,b.t);if(!sed)return out_({ok:false,error:'auth'});var sei=String(b.id||'').slice(0,20);   // المندوب داس «تمام» على إشعار (تحويل/إلغاء) → الرنين يقف
+    if(!sei)return out_({ok:false,error:'bad'});ringDone_('N'+sei,sed);return out_({ok:true});}
   if(A==='drvAck'){var akd=drvChk_(b.d,b.t);if(!akd)return out_({ok:false,error:'auth'});   // الطيار بيأكّد إنه استلم الطلب (بيظهر على الداشبورد والمراقبة)
     if(!rl_('dak_'+akd,60,600))return out_({ok:false,error:'busy'});
     var aki=String(b.id||''),akt=tk_(),akr=findRow_(akt,aki);if(!akr)return out_({ok:false,error:'not_found'});
     var akv=akt.getRange(akr,1,1,27).getValues()[0];if(String(akv[26])!==akd||String(akv[15])!=='out')return out_({ok:false,error:'forbidden'});
-    var akc=CacheService.getScriptCache(),akk=ackKey_(aki),akx=akc.get(akk);
+    var akc=CacheService.getScriptCache(),akk=ackKey_(aki),akx=akc.get(akk);ringDone_('O'+aki,akd);
     if(akx)return out_({ok:true,t:+akx,same:true});
     var akn=Date.now();akc.put(akk,String(akn),21600);
     try{var ako=tkObj_(akv),aka=outAtOf_(ako);sh_('DrvAck',['order','driver','assigned','acked','secs']).appendRow([aki,drvName_(akd)||akd,new Date(aka),new Date(akn),Math.round((akn-aka)/1000)]);}catch(_){}
@@ -737,7 +808,7 @@ function doPost(e){
   var out=doPost_(e);
   if(pre){try{var j=JSON.parse(out.getContent());if(j&&j.ok!==false){audit_(b,pre,j);
     if(A==='setStatus'&&b.status==='out'&&b.driver!==undefined){var dv=String(b.driver||'').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,8),rw=findRow_(tk_(),String(b.id||''));if(rw){var tkS=tk_(),prevD=String(tkS.getRange(rw,27).getValue()||''),newD=dv&&drvName_(dv)?dv:'';tkS.getRange(rw,27).setValue(newD);
-      if(newD&&(newD!==prevD||String(pre.old)!=='out')){try{var ro=tkS.getRange(rw,1,1,14).getValues()[0];pushDriver_(newD,String(b.id||''),(String(ro[5])==='pickup'?'استلام':'توصيل')+' · '+String(ro[2]).slice(0,30)+(String(ro[13])==='cash'?' · 💵 كاش '+ro[12]+' ج.م':''));}catch(e_){pushLog_('D'+String(b.id||''),'drv-error',0,String(e_&&e_.message||e_));}}}}}}catch(_){}}   // الطيار بيتسجّل على الطلب نفسه (للتقارير وصفحة الطيار)
+      if(newD&&(newD!==prevD||String(pre.old)!=='out')){try{var ro=tkS.getRange(rw,1,1,14).getValues()[0];pushDriver_(newD,String(b.id||''),(String(ro[5])==='pickup'?'استلام':'توصيل')+' · '+String(ro[2]).slice(0,30)+(String(ro[13])==='cash'?' · 💵 كاش '+ro[12]+' ج.م':(String(tkS.getRange(rw,22).getValue()).toLowerCase()==='true'?' · ✅ مدفوع بالتحويل — متحصّلش فلوس':' · ⏳ التحويل لسه متأكدش')));}catch(e_){pushLog_('D'+String(b.id||''),'drv-error',0,String(e_&&e_.message||e_));}}}}}}catch(_){}}   // الطيار بيتسجّل على الطلب نفسه (للتقارير وصفحة الطيار)
   return out;}
 function doPost_(e){
   var b={};try{b=JSON.parse(e.postData.contents);}catch(_){}
@@ -758,7 +829,7 @@ function doPost_(e){
       return {seen:seen,pos:pos,asg:asg,ack:ack,gf:gf};})();   // مين الطيارين لايف وكل طيار معاه أنهي طلبات
     var exl={ok:true,orders:all,soldout:soRows_(),now:Date.now(),role:au.role,name:au.name,user:au.user,flags:flags_(all),drivers:drv_(),dseen:dl_.seen,dpos:dl_.pos,dasg:dl_.asg,dack:dl_.ack,dflt:dl_.gf,changes:chPending_()};
     var vmd=cfg_().vf_mode||'off';exl.vf={mode:vmd};if(vmd!=='off'){var vseen={};exl.vf.unv=all.map(function(o){return o.phone;}).filter(function(p){if(vseen[p])return false;vseen[p]=1;return !vfOk_(p);});exl.vf.pend=vfPend_();}
-    exl.alerts=alertsFrom_(all,dl_.ack);var qa=quietAlert_();if(qa)exl.alerts.push(qa);
+    exl.site=siteOut_();exl.alerts=alertsFrom_(all,dl_.ack);var qa=quietAlert_();if(qa)exl.alerts.push(qa);
     if(au.role==='manager'){exl.drivers=drv_().map(function(d){d.tok=drvTok_(d.id);return d;});exl.pushBad=pushHealth_().state==='bad';}
     if(rbacCan_(au,'ratings')){exl.low=lowRate_();exl.follow=followMap_();}
     exl.level=au.level||au.role;exl.access=au.access||'both';exl.perms=rbacPerms_(au);
@@ -835,7 +906,7 @@ function doPost_(e){
   if(b.action==='reportNow'){var rn_=authAny_(b);if(rn_.err)return out_({ok:false,error:rn_.err});if(rn_.role!=='manager')return out_({ok:false,error:'forbidden'});
     if(!rl_('rp_now',5,600))return out_({ok:false,error:'busy'});
     try{var to_=dayStart_(Date.now()),rr_=b.today?report_(to_,Date.now()):report_(dayStart_(to_-72e5),to_),em_=sendReport_(rr_);return out_({ok:true,sent:em_,sales:rr_.sales,orders:rr_.valid});}catch(e){return out_({ok:false,error:'mail_failed',msg:String(e&&e.message||e).slice(0,200)});}}
-  var lock=LockService.getScriptLock();lock.waitLock(10000);
+  var lock=LockService.getScriptLock();try{lock.waitLock(20000);}catch(_){return out_({ok:false,error:'busy'});}   // لو السيرفر مشغول بنرد JSON (busy) بدل ما نرمي خطأ — الداشبورد بيعيد المحاولة لوحده
   try{
     var ph=norm_(b.phone);
     if(b.action==='claim'){var c=String(b.code||'').toUpperCase().trim();if(!c||ph.length!==11)return out_({ok:false});
@@ -843,6 +914,7 @@ function doPost_(e){
     if(b.action==='newOrder'){
       var id=String(b.id||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,20);
       if(!id||ph.length!==11||!b.items||!b.items.length)return out_({ok:false});
+      var so0=siteOff_();if(so0)return out_({ok:false,error:'site_off',msg:so0.msg||'',until:so0.until||0});   // الموقع مقفول للطلب (من الداشبورد)
       var schedT=0,pickT=0;   // مجدول: نفس اليوم بس (من أقرب ميعاد لحد الإغلاق) · استلام الفرع: بعد PICK_MIN دقيقة على الأقل من الطلب — ولو مجدول مابنقفلوش لو المطعم مقفول دلوقتي
       if(b.sched){var nowS=Date.now(),shf=shift_(nowS);schedT=Math.round(+b.sched/60000)*60000;
         if(!SCHED_ON||b.type==='pickup'||!isFinite(schedT)||schedT<nowS+(SCHED_MIN_LEAD-5)*60000||schedT<shf.start||schedT>shf.end)return out_({ok:false,error:'bad_sched'});}
@@ -868,13 +940,13 @@ function doPost_(e){
       if(typN==='pickup'&&fee!==0)return out_({ok:false,error:'bad_total'});
       if(typN==='delivery'){
         if(cfN.pause_on==='true'&&!schedT)return out_({ok:false,error:'delivery_paused',msg:cfN.pause_msg});   // إيقاف التوصيل = للطلبات الفورية بس
-        var arN=areas_(),addrN=nm_(b.address);
+        var arN=areas_(),addrN=nm_(b.address),pinQ=feeQuote_(+b.lat,+b.lon);if(pinQ&&pinQ.out)return out_({ok:false,error:'out_of_range',km:pinQ.km});   // رسوم من الدبوس: خارج نطاق التوصيل
         if(arN.length){var afN=null;arN.forEach(function(x){var xn=nm_(x.name);if((addrN===xn||addrN.indexOf(xn+' - ')===0)&&(!afN||xn.length>nm_(afN.name).length))afN=x;});   // المنطقة = أول جزء من العنوان (الأطول يكسب)
           if(!afN)return out_({ok:false,error:'bad_area'});
           if(!afN.active)return out_({ok:false,error:'area_closed',area:afN.name});
-          if(!(freeN&&fee===0)&&Math.abs(fee-afN.fee)>0.5)return out_({ok:false,error:'bad_total'});
+          if(!(freeN&&fee===0)&&Math.abs(fee-(pinQ?pinQ.fee:afN.fee))>0.5)return out_({ok:false,error:'bad_total'});
           areaN=afN.name;}
-        else areaN=safe_(b.area,80);
+        else{areaN=safe_(b.area,80);if(pinQ&&!(freeN&&fee===0)&&Math.abs(fee-pinQ.fee)>0.5)return out_({ok:false,error:'bad_total'});}
       }
       var cp=String(b.coupon||'').toUpperCase().trim().slice(0,30),claimKey='',burnRow=0,refPhone='';
       if(dsc>0&&!cp)return out_({ok:false,error:'bad_total'});
@@ -897,6 +969,7 @@ function doPost_(e){
       if(!rl_('ord_'+ph,6,600)||!rl_('ord_all',400,600))return out_({ok:false,error:'busy'});   // العدّاد بعد كل التحققات (المحاولات المرفوضة مابتتحسبش)
       var pay=['cash','wallet','instapay'].indexOf(b.payment)>=0?b.payment:'cash',now=new Date(),did=/^[a-f0-9]{32}$/.test(String(b.did||''))?String(b.did):'';
       if(cfg_()['pay_'+pay]==='false')return out_({ok:false,error:'pay_off'});   // طريقة الدفع مقفولة من الداشبورد
+      if(b.type!=='pickup'){var la0=+b.lat,lo0=+b.lon;if(!(isFinite(la0)&&isFinite(lo0)&&la0>=21&&la0<=33&&lo0>=24&&lo0<=38))return out_({ok:false,error:'noloc'});}   // موقع التوصيل إجباري للدليفري (إحداثيات داخل مصر)
       if(claimKey)sh_('Coupons',['code','phone','time','key']).appendRow([cp,"'"+ph,now,claimKey]);
       if(burnRow)sh_('Redeem',['time','phone','points','value','code','used']).getRange(burnRow,6).setValue(true);
       var la_=+b.lat,lo_=+b.lon,loc_=(b.type!=='pickup'&&isFinite(la_)&&isFinite(lo_)&&Math.abs(la_)<=90&&Math.abs(lo_)<=180&&(la_||lo_))?{lat:+la_.toFixed(6),lon:+lo_.toFixed(6)}:{lat:'',lon:''};   // لوكيشن العميل (اختياري)
@@ -1002,7 +1075,7 @@ function doPost_(e){
       if(!rbacCan_(au2,'finished')&&(old==='delivered'||old==='cancelled'))return out_({ok:false,error:'forbidden'});   // الموظف مايعدّلش طلب منتهي
       var n=new Date(),hist=String(rv0[17]||''),lg=String(rv0[19]||'');
       tt.getRange(ri,16,1,5).setValues([[st,n,(hist?hist+';':'')+st+'@'+n.getTime(),st==='cancelled'?safe_(b.reason,150):'',(lg?lg+';':'')+st+'@'+au2.user+'@'+n.getTime()]]);   // الحالة + التاريخ + السبب + مين عمل الإجراء في كتابة واحدة
-      after_(rv0,old,st);if(st==='cancelled')drvCancelNote_(tt,ri,old,oid,b.reason);
+      after_(rv0,old,st);if(st!=='out')ringDone_('O'+oid);if(st==='cancelled')drvCancelNote_(tt,ri,old,oid,b.reason);
       if(!b.deferPush)push_(String(rv0[22]||''),oid,st,String(rv0[5]),st==='cancelled'?String(b.reason||'').slice(0,150):'');   // لو الداشبورد بعت deferPush بيبعت الإشعار بطلب منفصل عشان الحفظ مايستناش OneSignal
       return out_({ok:true,status:st,updated:n.getTime()});}
     if(b.action==='order'){if(ph.length!==11)return out_({ok:false});   // النقاط بتتحسب من الأوردر المسجّل على السيرفر مش من رقم بيبعته الموقع
@@ -1067,14 +1140,27 @@ function doPost_(e){
       else return out_({ok:false,error:'bad_op'});
       var nw=blMap_()[fph]||{s:0,b:false};return out_({ok:true,flag:{s:nw.s,b:nw.b}});}
     if(b.action==='useCode'){return out_({ok:true});}   // اتلغى: كود النقاط بيتحرق جوه newOrder (كان أي حد يقدر يحرق أكواد غيره)
+    if(b.action==='siteClose'||b.action==='siteOpen'){var sx=authAny_(b);if(sx.err)return out_({ok:false,error:sx.err});   // قفل/فتح الموقع للطلب — أي موظف أو مدير
+      if(!rl_('site_'+sx.user,20,600))return out_({ok:false,error:'busy'});
+      var spP=PropertiesService.getScriptProperties(),scC=CacheService.getScriptCache();
+      if(b.action==='siteOpen'){var wasOff=siteOff_();spP.deleteProperty('SITE_OFF');scC.remove('so_v2');
+        if(wasOff){try{pushStaff_('✅ الموقع اتفتح للطلبات','فتحه '+sx.name,'S'+Date.now());}catch(_){}}
+        return out_({ok:true,site:siteOut_()});}
+      var su=Math.round(+b.until)||0;if(su&&(su<Date.now()+60000||su>Date.now()+7*864e5))return out_({ok:false,error:'bad_until'});
+      var sw=SITE_WHY_[b.why]?String(b.why):'other',sm=String(b.msg||'').replace(/\s+/g,' ').trim().slice(0,120);
+      spP.setProperty('SITE_OFF',JSON.stringify({on:true,msg:sm,until:su,why:sw,by:sx.user,name:sx.name,t:Date.now()}));scC.remove('so_v2');
+      try{pushStaff_('⛔ الموقع اتقفل للطلبات','قفله '+sx.name+' — '+SITE_WHY_[sw]+(su?' · لحد '+Utilities.formatDate(new Date(su),'Africa/Cairo','HH:mm'):' · لحد إشعار آخر'),'S'+Date.now());}catch(_){}
+      return out_({ok:true,site:siteOut_()});}
     if(b.action==='pushReg'){var pr_=authAny_(b);if(pr_.err)return out_({ok:false,error:pr_.err});var pe_=stfId_(pr_.user);return out_({ok:!!pe_,eid:pe_,error:pe_?'':'no_ot_key'});}   // الموظف/المدير بياخد external_id بتاع إشعاراته
     if(b.action==='login'){var lr=login_(b);if(lr.err)return out_({ok:false,error:lr.err});return out_({ok:true,role:lr.role,level:lr.level,access:lr.access,user:lr.user,name:lr.name,token:lr.token,exp:lr.exp});}
     if(b.action==='logout'){logout_(b);return out_({ok:true});}
     if(b.action==='setPaid'){var ap=authAny_(b);if(ap.err)return out_({ok:false,error:ap.err});
       var pt=tk_(),pid=String(b.id||''),pr=findRow_(pt,pid);if(!pr)return out_({ok:false,error:'not_found'});
-      var pv=pt.getRange(pr,1,1,22).getValues()[0];if(String(pv[13])==='cash')return out_({ok:false,error:'cash'});
+      var pv=pt.getRange(pr,1,1,27).getValues()[0];if(String(pv[13])==='cash')return out_({ok:false,error:'cash'});
       var pf=b.paid!==false,pl=String(pv[19]||'');
-      pt.getRange(pr,20).setValue((pl?pl+';':'')+(pf?'paid':'unpaid')+'@'+ap.user+'@'+Date.now());pt.getRange(pr,22).setValue(pf);return out_({ok:true,paid:pf});}   // مانلمسش خلية رقم العملية (عشان الأصفار)
+      pt.getRange(pr,20).setValue((pl?pl+';':'')+(pf?'paid':'unpaid')+'@'+ap.user+'@'+Date.now());pt.getRange(pr,22).setValue(pf);
+      var nf=false;if(String(pv[15])==='out'&&pv[26]&&String(pv[5])!=='pickup')nf=payNote_(String(pv[26]),pid,pf,String(pv[13]),pv[12]);   // الطلب مع مندوب دلوقتي → يتبلّغ
+      return out_({ok:true,paid:pf,notified:nf});}   // مانلمسش خلية رقم العملية (عشان الأصفار)
     if(b.action==='menuSync'){var ms=authAny_(b);if(ms.err)return out_({ok:false,error:ms.err});if(ms.role!=='manager')return out_({ok:false,error:'forbidden'});
       var seenM={},listM=[];(b.items||[]).slice(0,800).forEach(function(x){var mn_=String(x&&x.name||'').trim().slice(0,120),mv_=+(x&&x.price);if(!mn_||!(mv_>0)||mv_>5000)return;var mk_=nm_(mn_);
         if(seenM[mk_]){if(mv_<seenM[mk_].p)seenM[mk_].p=mv_;return;}seenM[mk_]={n:mn_,p:mv_};listM.push(seenM[mk_]);});
@@ -1151,7 +1237,7 @@ function alertsFrom_(all,ackm){var k=alertCfg_(),now=Date.now(),out=[],LBL={conf
     if(st==='new'){var m=Math.floor((now-ref)/60000);if(m>=k.newMin)out.push({k:'new:'+o.id,type:'new_wait',sev:'hi',id:o.id,name:o.name,phone:o.phone,mins:m,msg:'طلب جديد #'+o.id+' ('+o.name+') مستني تأكيد بقاله '+m+' دقيقة'});}
     else{var last=Math.max(+o.updated||0,o.time),h=(now-last)/3600000;if(h>=k.stuckH)out.push({k:'stuck:'+o.id+':'+st,type:'stuck',sev:'mid',id:o.id,name:o.name,phone:o.phone,mins:Math.round(h*60),msg:'طلب #'+o.id+' ('+o.name+') واقف في حالة «'+(LBL[st]||st)+'» بقاله '+(Math.round(h*10)/10)+' ساعة'});}});
   return out;}
-function quietAlert_(){var k=alertCfg_();if(!k.quietH||!open_()||cfg_().pause_on==='true')return null;
+function quietAlert_(){var k=alertCfg_();if(!k.quietH||!open_()||cfg_().pause_on==='true'||siteOff_())return null;
   var c=CacheService.getScriptCache(),j=c.get('qt_v1');if(j){try{var q0=JSON.parse(j);return q0&&q0.k?q0:null;}catch(_){}}
   var now=Date.now(),h=k.quietH*3600000,res=null,ts=[];
   rowsSince_(tk_(),now-15*864e5).forEach(function(r){var t=r[1]?new Date(r[1]).getTime():0;if(t)ts.push(t);});

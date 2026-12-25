@@ -2938,5 +2938,41 @@ try {
   }
   [6000, 20000, 50000].forEach(function(ms){ setTimeout(showRate, ms); });
 })();
-/* ══ تلج رأس السنة ══ */
-(function(){var s=document.querySelector('.ny-snow');if(!s)return;for(var i=0;i<45;i++){var f=document.createElement('i');f.textContent=i%4?'•':'❄';var d=7+Math.random()*9;f.style.cssText='left:'+Math.random()*100+'%;font-size:'+(10+Math.random()*16)+'px;animation-duration:'+d+'s;animation-delay:-'+Math.random()*d+'s';s.appendChild(f);}})();
+/* ══ شتا رأس السنة: تلج تفاعلي + فتح الهدايا + العداد ══ */
+(function(){
+  var sec=document.getElementById('new-year'); if(!sec) return;
+  var cv=document.createElement('canvas'); cv.className='ny-snow'; document.body.appendChild(cv);
+  var x=cv.getContext('2d'), W, H, flakes=[], burst=[], wind=0, target=0, raf=0;
+  var on=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function size(){W=cv.width=innerWidth;H=cv.height=innerHeight;}
+  function make(y){return{x:Math.random()*W,y:y,r:1.5+Math.random()*3.5,v:.5+Math.random()*1.3,p:Math.random()*6};}
+  function dot(f){x.beginPath();x.arc(f.x,f.y,f.r,0,7);x.fill();}
+  size(); for(var i=0;i<130;i++) flakes.push(make(Math.random()*H));
+  function draw(){
+    x.clearRect(0,0,W,H); x.fillStyle='#fff'; x.shadowColor='#4f8fc4'; x.shadowBlur=6; wind+=(target-wind)*.03;
+    flakes.forEach(function(f){f.p+=.02;f.y+=f.v;f.x=(f.x+Math.sin(f.p)*.5+wind*f.v+W)%W;if(f.y>H){f.y=-5;f.x=Math.random()*W;}dot(f);});
+    burst=burst.filter(function(b){b.x+=b.dx;b.y+=b.dy;b.dy+=.12;b.life--;dot(b);return b.life>0;});
+    raf=requestAnimationFrame(draw);
+  }
+  function sync(){
+    var run=on&&sec.classList.contains('active');
+    cv.style.display=run?'block':'none';
+    if(run&&!raf) draw(); if(!run&&raf){cancelAnimationFrame(raf);raf=0;}
+  }
+  addEventListener('resize',size);
+  addEventListener('pointermove',function(e){target=(e.clientX/W-.5)*3;},{passive:true});
+  new MutationObserver(sync).observe(sec,{attributes:true,attributeFilter:['class']});
+  sec.querySelector('.ny-toggle').onclick=function(){on=!on;sync();};
+  sec.querySelectorAll('.ny-cover').forEach(function(c){c.onclick=function(e){
+    var r=c.getBoundingClientRect(), px=e.clientX||r.left+r.width/2, py=e.clientY||r.top+r.height/2;
+    c.classList.add('open'); c.disabled=true;
+    if(on) for(var i=0;i<50;i++) burst.push({x:px,y:py,r:2+Math.random()*3,dx:(Math.random()-.5)*9,dy:-Math.random()*7,life:60});
+  };});
+  var box=sec.querySelector('.ny-count'), end=new Date('2026-12-31T00:00:00+02:00');
+  function tick(){
+    var s=Math.floor((end-Date.now())/1000);
+    if(s<=0){box.hidden=true;return;}
+    box.innerHTML=[[Math.floor(s/86400),'يوم'],[Math.floor(s/3600)%24,'ساعة'],[Math.floor(s/60)%60,'دقيقة'],[s%60,'ثانية']].map(function(u){return '<span><b>'+u[0]+'</b>'+u[1]+'</span>';}).join('');
+  }
+  tick(); setInterval(tick,1000); sync();
+})();
