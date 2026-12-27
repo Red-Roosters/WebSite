@@ -3820,3 +3820,6 @@ html[data-theme="dark"] body:has(#new-year.active) header,html[data-theme="dark"
 
 /* صور العروض الجديدة تظهر كاملة */
 @media (min-width:701px){.card>.card-img-placeholder.school-ph:has(img[src*="images/rr-"]){height:auto!important;aspect-ratio:4/5}}
+
+/* إخفاء شريط خصم الافتتاح */
+#promoTicker{display:none!important}
