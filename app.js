@@ -1463,7 +1463,6 @@ imChips.previousElementSibling.style.display = noChips ? 'none' : '';
     /* ═══ بوب أب الخصم عند فتح الموقع ═══ */
     const promo = $('promoModal');
     function closePromo() { promo.classList.remove('open'); $('rrOverlay').classList.remove('open'); document.body.classList.remove('no-scroll'); }
-    setTimeout(() => { promo.classList.add('open'); $('rrOverlay').classList.add('open'); document.body.classList.add('no-scroll'); }, 600);
     $('promoClose').onclick = closePromo;
     $('promoGo').onclick = closePromo;
     $('rrOverlay').addEventListener('click', closePromo);
