@@ -159,8 +159,8 @@ try {
         { id:'roastbeef',    group:'meat',   name:'روست بيف',       en:'Roast Beef',       price:20, emoji:'🥩', img:'https://i.ibb.co/C5zK0hhW/image.png' },
 
         { id:'cheese',       group:'cheese', name:'جبنة أمريكي',    en:'American Cheese',  price:10, emoji:'🧀', img:'https://i.ibb.co/0Vf0c1vr/image.png' },
-        { id:'mozzarella',   group:'cheese', name:'قطعة موتزاريلا', en:'Mozzarella Piece', price:15, emoji:'🧀', img:'https://i.postimg.cc/HxXpCHnt/5.jpg' },
-        { id:'cheddar',      group:'cheese', name:'قطعة شيدر',      en:'Cheddar Piece',    price:15, emoji:'🧀', img:'https://i.postimg.cc/4ywRJ3gz/5.jpg' },
+        { id:'mozzarella',   group:'cheese', name:'قطعة موتزاريلا', en:'Mozzarella Piece', price:15, emoji:'🧀', img:'images/HxXpCHnt-5.webp' },
+        { id:'cheddar',      group:'cheese', name:'قطعة شيدر',      en:'Cheddar Piece',    price:15, emoji:'🧀', img:'images/4ywRJ3gz-5.webp' },
         { id:'mushroom',     group:'cheese', name:'مشروم',          en:'Mushroom',         price:20, emoji:'🍄', img:'https://i.ibb.co/0jp3zbP9/image.png' },
         { id:'jalapeno',     group:'cheese', name:'هالبينو',        en:'Jalapeno',         price:10, emoji:'🌶️', img:'https://i.ibb.co/q3WCv2CN/jalipino.jpg' },
         { id:'pickles',      group:'cheese', name:'خيار مخلل',      en:'Pickles',          price:10, emoji:'🥒', img:'https://i.ibb.co/B27tHnLV/picles.png' },
