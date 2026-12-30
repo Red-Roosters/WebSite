@@ -153,24 +153,25 @@ try {
         { id:'strips',       group:'meat',   name:'قطعة استربس',    en:'Strips Piece',     price:35, emoji:'🍗', img:'https://i.ibb.co/NgmmHJ3z/image.jpg' },
         { id:'zinger',       group:'meat',   name:'قطعة زينجر',     en:'Zinger Piece',     price:55, emoji:'🍗', img:'https://i.ibb.co/My6D5s22/image.jpg' },
         { id:'chicken',      group:'meat',   name:'قطعة دجاج',      en:'Chicken Piece',    price:65, emoji:'🍗', img:'https://i.ibb.co/ZzXg9KkX/image.jpg' },
-        { id:'burger',       group:'meat',   name:'قطعة برجر',      en:'Burger Piece',     price:55, emoji:'🥩', img:'https://i.ibb.co/5xRM244V/image.jpg' },
-        { id:'beefbacon',    group:'meat',   name:'بيف بيكون',      en:'Beef Bacon',       price:25, emoji:'🥓', img:'https://i.ibb.co/PZdQm9jw/image.png' },
-        { id:'smokedturkey', group:'meat',   name:'تركي مدخن',      en:'Smoked Turkey',    price:20, emoji:'🦃', img:'https://i.ibb.co/4g0SJMSd/image.png' },
-        { id:'roastbeef',    group:'meat',   name:'روست بيف',       en:'Roast Beef',       price:20, emoji:'🥩', img:'https://i.ibb.co/C5zK0hhW/image.png' },
+        { id:'fillet',       group:'meat',   name:'قطعة فيليه',     en:'Fillet Piece',     price:55, emoji:'🍗', img:'' },
+        { id:'burger',       group:'meat',   name:'قطعة برجر',      en:'Burger Piece',     price:75, emoji:'🥩', img:'https://i.ibb.co/5xRM244V/image.jpg' },
+        { id:'beefbacon',    group:'meat',   name:'بيف بيكون',      en:'Beef Bacon',       price:35, emoji:'🥓', img:'https://i.ibb.co/PZdQm9jw/image.png' },
+        { id:'smokedturkey', group:'meat',   name:'تركي مدخن',      en:'Smoked Turkey',    price:25, emoji:'🦃', img:'https://i.ibb.co/4g0SJMSd/image.png' },
+        { id:'roastbeef',    group:'meat',   name:'روست بيف',       en:'Roast Beef',       price:25, emoji:'🥩', img:'https://i.ibb.co/C5zK0hhW/image.png' },
 
-        { id:'cheese',       group:'cheese', name:'جبنة أمريكي',    en:'American Cheese',  price:10, emoji:'🧀', img:'https://i.ibb.co/0Vf0c1vr/image.png' },
+        { id:'cheese',       group:'cheese', name:'جبنة أمريكي',    en:'American Cheese',  price:15, emoji:'🧀', img:'https://i.ibb.co/0Vf0c1vr/image.png' },
         { id:'mozzarella',   group:'cheese', name:'قطعة موتزاريلا', en:'Mozzarella Piece', price:15, emoji:'🧀', img:'images/HxXpCHnt-5.webp' },
-        { id:'cheddar',      group:'cheese', name:'قطعة شيدر',      en:'Cheddar Piece',    price:15, emoji:'🧀', img:'images/4ywRJ3gz-5.webp' },
+        { id:'cheddar',      group:'cheese', name:'قطعة شيدر',      en:'Cheddar Piece',    price:20, emoji:'🧀', img:'images/4ywRJ3gz-5.webp' },
         { id:'mushroom',     group:'cheese', name:'مشروم',          en:'Mushroom',         price:20, emoji:'🍄', img:'https://i.ibb.co/0jp3zbP9/image.png' },
         { id:'jalapeno',     group:'cheese', name:'هالبينو',        en:'Jalapeno',         price:10, emoji:'🌶️', img:'https://i.ibb.co/q3WCv2CN/jalipino.jpg' },
         { id:'pickles',      group:'cheese', name:'خيار مخلل',      en:'Pickles',          price:10, emoji:'🥒', img:'https://i.ibb.co/B27tHnLV/picles.png' },
 
-        { id:'bun',          group:'bread',  name:'خبز كايزر',      en:'Bun',              price:5,  emoji:'🍞', img:'https://i.ibb.co/hR7dVyN5/image.jpg' },
+        { id:'bun',          group:'bread',  name:'خبز كايزر',      en:'Bun',              price:6,  emoji:'🍞', img:'https://i.ibb.co/hR7dVyN5/image.jpg' },
         { id:'supreme',      group:'bread',  name:'خبز سوبريم',     en:'Supreme Bread',    price:15, emoji:'🥖', img:'https://i.ibb.co/rfQZ3fQf/image.png' },
         { id:'brioche',      group:'bread',  name:'خبز بريوش',      en:'Brioche Bread',    price:15, emoji:'🍞', img:'https://i.ibb.co/m5DKp2wT/images.jpg' },
         { id:'tortilla',     group:'bread',  name:'خبز تورتيلا',    en:'Tortilla Bread',   price:15, emoji:'🫓', img:'https://i.ibb.co/fz3jNJjK/image.jpg' },
 
-        { id:'combo',        group:'combo',  name:'كومبو (بطاطس + مشروب)', en:'Combo',     price:50, emoji:'🍟', img:'https://i.ibb.co/gBfWM1B/Combo.png' }
+        { id:'combo',        group:'combo',  name:'كومبو (بطاطس + مشروب)', en:'Combo',     price:55, emoji:'🍟', img:'https://i.ibb.co/gBfWM1B/Combo.png' }
     ];
     const getExtra = id => EXTRAS.find(e => e.id === id);
 
@@ -180,15 +181,16 @@ try {
         { name:'مايونيز كب',         en:'Mayonnaise Cup',       price:25, hot:false, img:'https://i.ibb.co/Sw473tFD/image.jpg' },
         { name:'بيبر مايونيز كب',    en:'Pepper Mayonnaise Cup',price:25, hot:false, img:'https://i.ibb.co/WvCM8hTp/image.png' },
         { name:'ريد روستر صوص',      en:'Redrooster Sauce',     price:30, hot:false, img:'https://i.ibb.co/SDRwZhvr/image.png' },
-        { name:'باربكيو صوص',        en:'Barbecue Sauce',       price:20, hot:false, img:'https://i.ibb.co/21bWFJJn/image.png' },
+        { name:'باربكيو صوص',        en:'Barbecue Sauce',       price:15, hot:false, img:'https://i.ibb.co/21bWFJJn/image.png' },
+        { name:'كاتشب',              en:'Ketchup',              price:5,  hot:false, img:'' },
         { name:'تومية',              en:'Tomia',                price:15, hot:false, img:'https://i.ibb.co/wZYNK0hj/image.jpg' },
         { name:'تكساس كب',           en:'Texas Cup',            price:25, hot:false, img:'https://i.ibb.co/4wbRHXdF/image.jpg' },
-        { name:'ثاوزند أيلاند',      en:'Thousand Island',      price:20, hot:false, img:'https://i.ibb.co/FbSQppY7/image.jpg' },
+        { name:'ثاوزند أيلاند',      en:'Thousand Island',      price:15, hot:false, img:'https://i.ibb.co/FbSQppY7/image.jpg' },
         { name:'مانجو صوص',          en:'Mango Sauce',          price:25, hot:true, img:'', off:false },   // off:true = غير متاح حاليًا (مخفي) — شيل off أو خليه false لإرجاعه
 
         { name:'شيلي مايونيز كب',    en:'Chili Mayonnaise Cup', price:25, hot:true,  img:'' },
         { name:'تايجر كب',           en:'Tiger Cup',            price:20, hot:true,  img:'' },
-        { name:'سويت تشيلي',         en:'Sweet Chili',          price:20, hot:true,  img:'https://i.ibb.co/0y1QbFhD/image.png' },
+        { name:'سويت تشيلي',         en:'Sweet Chili',          price:15, hot:true,  img:'https://i.ibb.co/0y1QbFhD/image.png' },
         { name:'ديناميت صوص',        en:'Dynamite Sauce',       price:25, hot:true,  img:'https://i.ibb.co/Ps9FLRgS/image.png' }
     ];
     // أقسام مفيهاش اختيار "حار/عادي"
@@ -244,7 +246,7 @@ try {
         return false;
     }
     /* ═══ اختيارات العروض ═══ */
-    const CHICKEN  = ['تركي ميلت', 'وايلد مشروم', 'تشيلي جان', 'سموكي تشيكن', 'مانجو فاير']; // كل الدجاج عدا المايتي زينجر
+    const CHICKEN  = ['تركي ميلت', 'وايلد مشروم', 'تشيلي جان', 'سموكي تشيكن']; // كل الدجاج عدا المايتي زينجر
     const BEEF     = ['كلاسيك كينج', 'مشروم كراون', 'بيكون ستار', 'ريد وار', 'رويال بايت', 'ميكسكانو']; // عدا تاستي لورد وبيف تاشيو
     const TWISTER  = ['تويستر تشيكن حار', 'تويستر تشيكن عادي', 'فاهيتا حار', 'فاهيتا عادي'];
     const SUPREME  = ['زينجر سوبريم', 'فيليه سوبريم'];
@@ -253,10 +255,9 @@ try {
     const CHOICES_RAW = {
         'كلاسيك الروقان':   [{ title: 'ساندوتش التشيكن', options: CHICKEN_SUP }, { title: 'اختار كول سلو أو مشروب', options: ['كول سلو', 'مشروب'] }],
         'كومبو الروقان':    [{ title: 'ساندوتش البرجر',  options: BEEF }],
-        'عرض الروقان 1':    [{ title: 'اختار نوع الدجاج', options: ['2 قطعة دجاج', '4 قطعة استربس'] }],
         'عرض الروقان 2':    [{ title: 'ساندوتش التشيكن', options: CHICKEN_SUP }],
         'عرض الروقان 3':    [{ title: 'التويستر', options: TWISTER }],
-        'عرض الروقان 5':    [{ title: 'التويستر', options: TWISTER }, { title: 'السوبريم', options: SUPREME }],
+        'عرض المزاج':         [{ title: 'التويستر', options: TWISTER }, { title: 'السوبريم', options: SUPREME }],
         'دابل راب':         [{ title: 'الراب الأول', options: TWISTER }, { title: 'الراب التاني', options: TWISTER }],
         'عرض اللانش بوكس 1': [{ title: 'التويستر', options: TWISTER }],
                 'عرض الفسحة 2':     [
@@ -1978,7 +1979,7 @@ try {
     note:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M9 13h7M9 17h5"/>',
     dish:'<path d="M4 15h16"/><path d="M5 15a7 7 0 0114 0"/><path d="M3 19h18"/><path d="M12 6V4"/>',
     chev:'<path d="M9 5l7 7-7 7"/>'};
-  var GROUPS=[['',['home']],['العروض والجديد',['new-year','new-items','siniya','offers','nashville']],
+  var GROUPS=[['',['home']],['العروض والجديد',['new-year','new-items','siniya','offers','nashville','mosahab']],
     ['المنيو',['beef-sandwiches','chicken-sandwiches','twister-supreme','individual-meals','family-meals','kids-meals','appetizers','extras','sauces','drinks']],
     ['المزيد',['about','branches','notes']]];
   var label={};
