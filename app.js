@@ -1,3 +1,8 @@
+/* ══ هدايا رأس السنة: المواعيد بتوقيت مصر ══ */
+window.RR_NY={ start:Date.parse('2026-12-31T11:00:00+02:00'), end:Date.parse('2027-01-01T05:00:00+02:00'), off:0,
+  now:function(){return Date.now()+this.off}, live:function(){var t=this.now();return t>=this.start&&t<this.end} };
+fetch(location.href,{method:'HEAD',cache:'no-store'}).then(function(r){var d=Date.parse(r.headers.get('date'));if(d)window.RR_NY.off=d-Date.now();}).catch(function(){});
+
 /* app.js — كل سكريبتات الصفحة بنفس ترتيبها الأصلي. كل جزء متعزل بـ try/catch عشان خطأ في جزء مايوقفش الباقي. */
 /* ── جزء 1 ── */
 ;
@@ -278,6 +283,9 @@ try {
         ],
     };
     // مفاتيح مطبّعة عشان الأرقام العربي (١) والإنجليزي (1) يشتغلوا سوا
+    CHOICES_RAW['هدية رأس السنة 3'] = [{ title: 'ساندوتش التشيكن', options: CHICKEN_SUP }];
+    CHOICES_RAW['هدية رأس السنة 4'] = [{ title: 'الراب', options: TWISTER }];
+    CHOICES_RAW['هدية رأس السنة 5'] = [{ title: 'نوع الريزو', options: RIZO }];
     const CHOICES = {};
     Object.keys(CHOICES_RAW).forEach(k => CHOICES[norm(k)] = CHOICES_RAW[k]);
     /* ═══ مسار الطلب (إحصائيات مجهولة: كل جلسة بتتحسب مرة في كل مرحلة) ═══ */
@@ -337,6 +345,7 @@ try {
 
     /* ═══ السلة ═══ */
     function addItem(o) {
+        if (/^هدية رأس السنة/.test(o.name) && !window.RR_NY.live()) { toast('⏳ هدايا رأس السنة متاحة يوم 31 من 11 الصبح'); return; }
         if (soBlocked(o)) return;
         if (window.RR_EDIT_HOOK && window.RR_EDIT_HOOK(o)) return;   // وضع «إضافة صنف لطلب بيتعدّل» — الصنف بيروح للتعديل مش للسلة
         rrEv('cart');
@@ -762,6 +771,7 @@ try {
         $('im_total').textContent = fmt((cur.price + extrasSum()) * cur.qty);
     }
     function openItem(o) {
+        if (/^هدية رأس السنة/.test(o.name) && !window.RR_NY.live()) { toast('⏳ هدايا رأس السنة متاحة يوم 31 من 11 الصبح'); return; }
         cur = { ...o, qty: 1 };
         $('im_title').textContent = o.label ? `${o.name} (${o.label})` : o.name;
         $('im_price').textContent = fmt(o.price);
@@ -1393,6 +1403,7 @@ imChips.previousElementSibling.style.display = noChips ? 'none' : '';
 
     /* ═══ زراير "أضف للسلة" على كل الكروت — بتفتح البوب أب ═══ */
     const TYPES = [
+        { sel: '.ny-gift',           name: 'h3',                  price: '.ny-price',         foot: '.ny-body' },
         { sel: '.card',              name: '.card-name',             price: '.price-badge',      foot: '.card-footer' },
         { sel: '.siniya-card',       name: '.siniya-card-name',      price: '.siniya-price',     foot: '.siniya-card-footer' },
         { sel: '.siniya-featured',   name: '.siniya-featured-name',  price: '.siniya-price',     foot: '.siniya-card-footer' },
@@ -1420,9 +1431,9 @@ imChips.previousElementSibling.style.display = noChips ? 'none' : '';
         const prices = parsePrices(pEl.textContent);
         if (!prices.length) return;
         box.dataset.cart = '1';
-        const name = cleanName(nEl);
+        const name = box.dataset.gift || cleanName(nEl);
         box.dataset.nm = name; { const enEl = box.querySelector('.card-name-en'); if (enEl) box.dataset.en = enEl.textContent.trim(); }
-        const desc = ((box.querySelector('.card-desc, .school-featured-includes') || {}).textContent || '').replace(/\s+/g, ' ').trim();
+        const desc = ((box.querySelector('.card-desc, .school-featured-includes, .ny-body p') || {}).textContent || '').replace(/\s+/g, ' ').trim();
         const sec = (box.closest('section') || {}).id || '';
         const nash = sec === 'nashville' || !!box.querySelector('.nashville') || /ناش/.test(name);
         const spice = !nash && !NO_SPICE_SECTIONS.includes(sec) && !NO_SPICE_NAMES.includes(norm(name));
@@ -1460,6 +1471,12 @@ imChips.previousElementSibling.style.display = noChips ? 'none' : '';
         }).catch(() => {});
     }
     applySO(); refreshSoldout(); setInterval(refreshSoldout, 60000);
+    setInterval(function () {
+        if (window.RR_NY.live()) return;
+        const n = cart.length;
+        for (let i = cart.length - 1; i >= 0; i--) if (/^هدية رأس السنة/.test(cart[i].name)) cart.splice(i, 1);
+        if (cart.length !== n) { LS.set('rr_cart', cart); render(); toast('⏳ هدايا رأس السنة مش متاحة دلوقتي واتشالت من السلة'); }
+    }, 2000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshSoldout(); });
     /* ═══ بوب أب الخصم عند فتح الموقع ═══ */
     const promo = $('promoModal');
@@ -2968,11 +2985,16 @@ try {
     c.classList.add('open'); c.disabled=true;
     if(on) for(var i=0;i<50;i++) burst.push({x:px,y:py,r:2+Math.random()*3,dx:(Math.random()-.5)*9,dy:-Math.random()*7,life:60});
   };});
-  var box=sec.querySelector('.ny-count'), end=new Date('2026-12-31T00:00:00+02:00');
+  var box=sec.querySelector('.ny-count'), date=sec.querySelector('.ny-date'), note=sec.querySelector('.ny-note');
   function tick(){
-    var s=Math.floor((end-Date.now())/1000);
-    if(s<=0){box.hidden=true;return;}
-    box.innerHTML=[[Math.floor(s/86400),'يوم'],[Math.floor(s/3600)%24,'ساعة'],[Math.floor(s/60)%60,'دقيقة'],[s%60,'ثانية']].map(function(u){return '<span><b>'+u[0]+'</b>'+u[1]+'</span>';}).join('');
+    var N=window.RR_NY, t=N.now(), live=N.live(), over=t>=N.end, s=Math.max(0,Math.ceil((N.start-t)/1000));
+    sec.classList.toggle('ny-live',live);
+    box.hidden=live||over;
+    if(live) date.textContent='🎉 الهدايا شغالة دلوقتي، اطلب!';
+    else if(over) date.textContent='هدايا رأس السنة خلصت، كل سنة وانت طيب 🎄';
+    else date.textContent='🎅 يوم الخميس 31 ديسمبر الساعة 11 الصبح';
+    sec.querySelectorAll('.ny-soon').forEach(function(e){e.hidden=live; e.textContent=over?'العرض خلص':'⏳ من 11 الصبح يوم 31';});
+    if(!box.hidden) box.innerHTML=[[Math.floor(s/86400),'يوم'],[Math.floor(s/3600)%24,'ساعة'],[Math.floor(s/60)%60,'دقيقة'],[s%60,'ثانية']].map(function(u){return '<span><b>'+u[0]+'</b>'+u[1]+'</span>';}).join('');
   }
   tick(); setInterval(tick,1000); sync();
 })();
