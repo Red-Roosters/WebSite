@@ -181,23 +181,7 @@ try {
     const getExtra = id => EXTRAS.find(e => e.id === id);
 
     /* ═══ الصوصات — hot:true = سبايسي. ضع رابط الصورة في img (لو فاضي بيظهر الإيموجي) ═══ */
-    const SAUCES = [
-        { name:'رانش كب',            en:'Ranch Cup',            price:20, hot:false, img:'https://i.ibb.co/6JWXhXkT/ransh.png' },
-        { name:'مايونيز كب',         en:'Mayonnaise Cup',       price:25, hot:false, img:'https://i.ibb.co/Sw473tFD/image.jpg' },
-        { name:'بيبر مايونيز كب',    en:'Pepper Mayonnaise Cup',price:25, hot:false, img:'https://i.ibb.co/WvCM8hTp/image.png' },
-        { name:'ريد روستر صوص',      en:'Redrooster Sauce',     price:30, hot:false, img:'https://i.ibb.co/SDRwZhvr/image.png' },
-        { name:'باربكيو صوص',        en:'Barbecue Sauce',       price:15, hot:false, img:'https://i.ibb.co/21bWFJJn/image.png' },
-        { name:'كاتشب',              en:'Ketchup',              price:5,  hot:false, img:'' },
-        { name:'تومية',              en:'Tomia',                price:15, hot:false, img:'https://i.ibb.co/wZYNK0hj/image.jpg' },
-        { name:'تكساس كب',           en:'Texas Cup',            price:25, hot:false, img:'https://i.ibb.co/4wbRHXdF/image.jpg' },
-        { name:'ثاوزند أيلاند',      en:'Thousand Island',      price:15, hot:false, img:'https://i.ibb.co/FbSQppY7/image.jpg' },
-        { name:'مانجو صوص',          en:'Mango Sauce',          price:25, hot:true, img:'', off:false },   // off:true = غير متاح حاليًا (مخفي) — شيل off أو خليه false لإرجاعه
-
-        { name:'شيلي مايونيز كب',    en:'Chili Mayonnaise Cup', price:25, hot:true,  img:'' },
-        { name:'تايجر كب',           en:'Tiger Cup',            price:20, hot:true,  img:'' },
-        { name:'سويت تشيلي',         en:'Sweet Chili',          price:15, hot:true,  img:'https://i.ibb.co/0y1QbFhD/image.png' },
-        { name:'ديناميت صوص',        en:'Dynamite Sauce',       price:25, hot:true,  img:'https://i.ibb.co/Ps9FLRgS/image.png' }
-    ];
+    // الصوصات بقت كروت عادية في index.html (قسم id="sauces")
     // أقسام مفيهاش اختيار "حار/عادي"
     const NO_SPICE_SECTIONS = ['extras', 'sauces', 'drinks', 'appetizers', 'beef-sandwiches', 'kids-meals'];
       const NO_CHIPS_SECTIONS = ['extras', 'sauces', 'drinks'];
@@ -1379,27 +1363,7 @@ imChips.previousElementSibling.style.display = noChips ? 'none' : '';
             </div>`).join('');
     })();
 
-    /* ═══ رسم قسم الصوصات ═══ */
-    (function buildSauces() {
-        const wrap = $('saucesBody'); if (!wrap) return;
-        const card = x => `
-            <div class="card${x.hot ? ' sauce-hot' : ''}">
-                ${x.img ? `<img loading="lazy" decoding="async" class="card-img" src="${esc(x.img)}" alt="${esc(x.en)}">`
-                        : `<div class="card-img-placeholder">${x.hot ? '🌶️' : '🥣'}</div>`}
-                <div class="card-body">
-                    <div class="card-name">${esc(x.name)} <span class="card-name-en">${esc(x.en)}</span></div>
-                    <div class="card-footer"><span class="price-badge">${x.price} LE</span></div>
-                </div>
-            </div>`;
-        wrap.innerHTML = `
-            <p class="offer-section-title">🥣 صوصات عادية</p>
-            <div class="menu-grid">${SAUCES.filter(x => !x.hot && !x.off).map(card).join('')}</div>
-            <div class="hot-banner">
-                <div class="hot-banner-ico">🌶️🔥</div>
-                <div><h3>صوصات سبايسي</h3><p>تنبيه: الصوصات دي حارة — اختار على قد حرارتك!</p></div>
-            </div>
-            <div class="menu-grid hot-grid">${SAUCES.filter(x => x.hot && !x.off).map(card).join('')}</div>`;
-    })();
+    
 
     /* ═══ زراير "أضف للسلة" على كل الكروت — بتفتح البوب أب ═══ */
     const TYPES = [
